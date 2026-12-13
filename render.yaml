@@ -1,0 +1,45 @@
+# Render blueprint for Speaking+.
+#
+# One Node web service serves the built React app and the API on the same origin,
+# so cookies, Socket.IO and relative /api calls all just work. MongoDB lives
+# outside Render (MongoDB Atlas free tier), because Render does not host databases.
+#
+# Deploy: push this repo to GitHub, then in Render choose
+#   New → Blueprint → pick the repository.
+# Render reads this file, then asks for the values marked `sync: false`.
+services:
+  - type: web
+    name: speaking-plus
+    runtime: node
+    plan: free
+    # NODE_ENV=production is present during the build, and `npm ci` would then
+    # skip devDependencies — including Vite. `--include=dev` keeps the build working.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # MongoDB Atlas connection string, e.g.
+      # mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/speaking_plus
+      - key: MONGODB_URI
+        sync: false
+      # Public URL of this service, e.g. https://speaking-plus.onrender.com
+      - key: APP_ORIGIN
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: SUPER_ADMIN_USERNAME
+        value: shohrux
+      # Used by the first `npm run seed`. Change it before real users exist.
+      - key: SUPER_ADMIN_PASSWORD
+        sync: false
+      # 'deepgram' is safe without a key: speechStatus() then reports the
+      # provider as not configured and recording still works. Add
+      # DEEPGRAM_API_KEY (server-side only) to enable live Nova-3 streaming.
+      - key: SPEECH_PROVIDER
+        value: deepgram
+      - key: STORAGE_DRIVER
+        value: local

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.data/
+test-results/*
+!test-results/junit.xml
+playwright-report/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
