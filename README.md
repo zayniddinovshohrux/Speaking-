@@ -48,31 +48,6 @@ repository without hand-configuring the build.
 While developing, `npm start` also boots the embedded database when no MongoDB is
 reachable on localhost, so a self-contained demo needs no external services.
 
-## Demo accounts
-
-Created by `npm run seed`. Every seeded record is flagged `isDemo: true`.
-
-| Role | Name | Username | Password |
-| --- | --- | --- | --- |
-| Platform admin | Shohrux Zayniddinov | `shohrux` | `Shohrux!2026` |
-| Centre admin **and** teacher | Alisher Oblokulov | `alisher` | `Alisher!2026` |
-| Student | Oquvchi1 | `oquvchi1` | `Student!2026` |
-| Student | Oquvchi2 | `oquvchi2` | `Student!2026` |
-| Student | Oquvchi3 | `oquvchi3` | `Student!2026` |
-| Student | Oquvchi4 | `oquvchi4` | `Student!2026` |
-| Student | Oquvchi5 | `oquvchi5` | `Student!2026` |
-| Student | Oquvchi6 | `oquvchi6` | `Student!2026` |
-| Student | Oquvchi7 | `oquvchi7` | `Student!2026` |
-
-Ten accounts total, one learning centre. `npm run seed` wipes and recreates all demo
-records, so the counts above are exact after every run. Alisher holds `center_admin`
-with `teaches: true`: he keeps full admin rights and also gets the review queue,
-grading, tasks and chat as the centre's only teacher.
-
-Change every password before exposing the app to real users.
-
-Seeded audio is not included, so seeded submissions show `audio.available: false` — the
-transcript, findings and grade are real, the recording is not.
 
 ## What it does
 
