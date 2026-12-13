@@ -1,6 +1,13 @@
 // Zero-setup local database.
-// Local development can use an embedded MongoDB.
-// Production uses the configured MongoDB URI directly.
+//
+// Development:
+// - Uses an existing local MongoDB when available.
+// - Otherwise starts an embedded MongoDB.
+//
+// Production:
+// - Requires MONGODB_URI.
+// - Connects only to the configured MongoDB.
+// - Never starts an embedded/local fallback.
 
 import net from 'node:net';
 import path from 'node:path';
@@ -9,29 +16,34 @@ import os from 'node:os';
 import mongoose from 'mongoose';
 
 const DEFAULT_URI = 'mongodb://127.0.0.1:27017/speaking_plus';
+const CONNECTION_TIMEOUT = 15000;
 
 function parse(uri) {
   try {
-    const u = new URL(uri);
-    const db = decodeURIComponent(u.pathname.replace(/^\//, ''));
+    const parsed = new URL(uri);
+
     return {
-      host: u.hostname || '127.0.0.1',
-      port: Number(u.port || 27017),
-      db,
+      host: parsed.hostname || '127.0.0.1',
+      port: Number(parsed.port || 27017),
+      db: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
     };
   } catch {
-    return { host: '127.0.0.1', port: 27017, db: '' };
+    return {
+      host: '127.0.0.1',
+      port: 27017,
+      db: 'speaking_plus',
+    };
   }
 }
 
-function canConnect(host, port, timeout = 700) {
+function canConnect(host, port, timeout = 1000) {
   return new Promise((resolve) => {
     const socket = net.createConnection({ host, port });
 
-    const done = (ok) => {
+    const done = (result) => {
       socket.removeAllListeners();
       socket.destroy();
-      resolve(ok);
+      resolve(result);
     };
 
     socket.setTimeout(timeout);
@@ -41,44 +53,86 @@ function canConnect(host, port, timeout = 700) {
   });
 }
 
+async function verifyMongoConnection(uri) {
+  try {
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: CONNECTION_TIMEOUT,
+      connectTimeoutMS: CONNECTION_TIMEOUT,
+    });
+
+    await mongoose.disconnect();
+
+    return true;
+  } catch (error) {
+    await mongoose.disconnect().catch(() => {});
+
+    throw new Error(
+      `MongoDB connection failed: ${error.message}`
+    );
+  }
+}
+
 export async function ensureMongo() {
-  const uri = process.env.MONGODB_URI || DEFAULT_URI;
+  const isProduction = process.env.NODE_ENV === 'production';
+  const configuredUri = process.env.MONGODB_URI?.trim();
 
-  // Atlas SRV: let the MongoDB driver resolve DNS SRV and connect.
-  if (uri.startsWith('mongodb+srv://')) {
-    try {
-      await mongoose.connect(uri, {
-        serverSelectionTimeoutMS: 10000,
-      });
-
-      await mongoose.disconnect();
-
-      return {
-        uri,
-        stop: async () => {},
-      };
-    } catch (err) {
-      throw new Error(`MongoDB Atlas connection failed: ${err.message}`);
-    }
+  // Production must always have an explicitly configured database.
+  if (isProduction && !configuredUri) {
+    throw new Error(
+      'MONGODB_URI is missing. Configure it in the production environment.'
+    );
   }
 
-  const { host, port, db: dbName } = parse(uri);
-  const local = host === '127.0.0.1' || host === 'localhost';
+  const uri = configuredUri || DEFAULT_URI;
+
+  // Production: connect only to the configured database.
+  if (isProduction) {
+    await verifyMongoConnection(uri);
+
+    console.log('Production MongoDB connection verified.');
+
+    return {
+      uri,
+      stop: async () => {},
+    };
+  }
+
+  // Development: Atlas or another remote MongoDB.
+  if (
+    uri.startsWith('mongodb+srv://') ||
+    !['127.0.0.1', 'localhost'].includes(parse(uri).host)
+  ) {
+    await verifyMongoConnection(uri);
+
+    console.log('Remote MongoDB connection verified.');
+
+    return {
+      uri,
+      stop: async () => {},
+    };
+  }
+
+  // Development: use an existing local MongoDB if available.
+  const { host, port, db } = parse(uri);
 
   if (await canConnect(host, port)) {
-    return { uri, stop: async () => {} };
+    console.log(`Using existing MongoDB at ${host}:${port}.`);
+
+    return {
+      uri,
+      stop: async () => {},
+    };
   }
 
-  if (!local) {
-    throw new Error(`Cannot reach MongoDB at ${host}:${port}.`);
-  }
-
+  // Development only: start embedded MongoDB.
   let MongoMemoryServer;
 
   try {
     ({ MongoMemoryServer } = await import('mongodb-memory-server'));
   } catch {
-    throw new Error('Embedded MongoDB is not installed.');
+    throw new Error(
+      'Embedded MongoDB is not installed. Run npm install.'
+    );
   }
 
   const dbPath =
@@ -87,16 +141,23 @@ export async function ensureMongo() {
 
   await fs.mkdir(dbPath, { recursive: true });
 
-  console.log(`Starting local development database on ${host}:${port}...`);
+  console.log('Starting embedded development MongoDB...');
 
   const server = await MongoMemoryServer.create({
-    instance: { port, dbPath, storageEngine: 'wiredTiger' },
+    instance: {
+      port,
+      dbPath,
+      storageEngine: 'wiredTiger',
+    },
   });
 
-  const base = server.getUri().replace(/\/?$/, '/');
+  const baseUri = server.getUri().replace(/\/?$/, '/');
+  const localUri = `${baseUri}${db || 'speaking_plus'}`;
+
+  console.log(`Development MongoDB ready at ${localUri}.`);
 
   return {
-    uri: `${base}${dbName || 'speaking_plus'}`,
+    uri: localUri,
     stop: async () => {
       await server.stop().catch(() => {});
     },
