@@ -85,7 +85,7 @@ export default function Chats() {
         {!connected && <span className="pill pill-warn">{t('chats.reconnecting')}</span>}
       </div>
       <InlineError error={err} />
-      <div className="card chat-layout">
+      <div className={`card chat-layout${id ? ' has-active' : ''}`}>
         <div className="chat-list">
           {!conversations ? <div className="pad"><Loading rows={2} /></div> : conversations.length === 0 ? (
             <div className="pad stack" style={{ gap: 10 }}>
@@ -112,6 +112,7 @@ export default function Chats() {
             <Empty title={t('chats.choose')}>{t('chats.chooseHint')}</Empty>
           ) : (
             <>
+              <Link className="chat-back" to="/chats">← {t('chats.title')}</Link>
               <div className="messages">
                 {messages.length === 0 && <p className="small muted" style={{ textAlign: 'center' }}>{t('chats.noMessages')}</p>}
                 {messages.map((m) => (

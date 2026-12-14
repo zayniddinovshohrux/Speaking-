@@ -4,6 +4,7 @@ import { Bell, LogOut, Moon, Sun } from 'lucide-react';
 import { useSession, api, fmtDateTime, nameOf, canTeach } from './api.jsx';
 import { useT } from './i18n.jsx';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
+import MobileDock from './components/navigation/MobileDock.jsx';
 import { ToastProvider } from './components.jsx';
 import Auth from './pages/Auth.jsx';
 import { Home, History, HistoryDetail, Settings } from './pages/Student.jsx';
@@ -144,6 +145,8 @@ function Shell() {
     api('/users/me', { method: 'PATCH', body: { appearance: next } }).catch(() => {});
   };
 
+  const handleSignOut = async () => { await logout(); navigate('/'); };
+
   return (
     <div className="shell">
       <aside className="side">
@@ -155,7 +158,7 @@ function Shell() {
         ))}
         <div className="side-foot">
           <div style={{ marginBottom: 8 }}>{nameOf(user)} · {t(`role.${user.role}`)}{user.teaches && user.role === 'center_admin' ? ` · ${t('nav.teacherSuffix')}` : ''}</div>
-          <button className="btn btn-sm btn-side" style={{ width: '100%' }} onClick={async () => { await logout(); navigate('/'); }}>
+          <button className="btn btn-sm btn-side" style={{ width: '100%' }} onClick={handleSignOut}>
             <LogOut size={14} /> {t('common.signOut')}
           </button>
         </div>
@@ -196,6 +199,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      <MobileDock nav={nav} role={user.role} teaches={user.teaches} onSignOut={handleSignOut} />
     </div>
   );
 }

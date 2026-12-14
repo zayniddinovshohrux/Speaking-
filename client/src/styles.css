@@ -48,6 +48,13 @@
   --nav-hover: #f5f5f5;
   --nav-active-bg: var(--brand);
   --nav-active-ink: #f8f8f8;
+  /* Floating mobile dock (glass over --surface). */
+  --dock-bg: color-mix(in srgb, var(--surface) 76%, transparent);
+  --dock-border: color-mix(in srgb, var(--ink) 10%, transparent);
+  --dock-shadow: 0 10px 32px -12px rgba(17, 17, 17, 0.35), 0 2px 8px rgba(17, 17, 17, 0.08);
+  --dock-ink: var(--nav-ink);
+  --dock-active-bg: var(--brand);
+  --dock-active-ink: #ffffff;
   color-scheme: light;
 }
 
@@ -87,6 +94,12 @@
   --nav-hover: #262626;
   --nav-active-bg: var(--brand);
   --nav-active-ink: #f8f8f8;
+  --dock-bg: color-mix(in srgb, var(--surface) 74%, transparent);
+  --dock-border: color-mix(in srgb, #ffffff 14%, transparent);
+  --dock-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.7), 0 2px 10px rgba(0, 0, 0, 0.45);
+  --dock-ink: var(--nav-ink);
+  --dock-active-bg: var(--brand);
+  --dock-active-ink: #ffffff;
   color-scheme: dark;
 }
 
@@ -101,7 +114,12 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.15s ease, color 0.15s ease;
+  /* Long unbroken strings (usernames, codes, URLs) wrap instead of
+     pushing the layout sideways. */
+  overflow-wrap: break-word;
 }
+/* Flex/grid children may shrink below their content instead of overflowing. */
+.row > *, .grid > *, .stack > * { min-width: 0; }
 h1, h2, h3, h4 { font-family: var(--serif); font-weight: 650; line-height: 1.2; margin: 0; letter-spacing: -0.02em; }
 h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
 h2 { font-size: 1.2rem; }
@@ -198,7 +216,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero h1 { color: var(--ink); }
 .hero .muted { color: var(--muted); }
 .hero-badge {
-  display: inline-flex; align-items: center; gap: 7px;
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
   background: var(--surface); border: 1px solid var(--line-strong);
   color: var(--muted);
   padding: 4px 11px; border-radius: 999px; font-size: 0.73rem; font-weight: 600;
@@ -391,6 +409,9 @@ textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
 .table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .table tr:hover td { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+/* Listing tables scroll inside their card on narrow screens instead of
+   pushing the page sideways. */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; scrollbar-width: thin; }
 
 /* ---- Chat -------------------------------------------------------------- */
 .chat-layout { display: grid; grid-template-columns: 290px 1fr; gap: 0; height: calc(100vh - 170px); min-height: 420px; overflow: hidden; }
@@ -400,25 +421,31 @@ textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
 .chat-item.active { background: var(--surface-2); border-left-color: var(--ink); }
 .chat-pane { display: flex; flex-direction: column; min-width: 0; }
 .messages { flex: 1; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-.bubble { max-width: min(72%, 560px); padding: 9px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.89rem; white-space: pre-wrap; word-break: break-word; }
+.bubble { max-width: min(72%, 560px); padding: 9px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 0.89rem; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+/* Back-to-list link inside an open conversation; mobile only (see below). */
+.chat-back { display: none; }
 .bubble.mine { align-self: flex-end; background: var(--ink); color: var(--surface); border-color: transparent; }
 .bubble.sys { align-self: center; background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-size: 0.77rem; text-align: center; }
 .composer { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); background: var(--surface); }
-.composer textarea { min-height: 42px; max-height: 120px; }
+.composer textarea { min-height: 42px; max-height: 120px; min-width: 0; }
+.composer .btn { flex: none; }
 
 /* ---- Toggles, modals, misc -------------------------------------------- */
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .toggle:last-child { border-bottom: 0; }
+.toggle > div { min-width: 0; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); }
 .switch { width: 44px; height: 25px; border-radius: 99px; background: var(--line-strong); border: 0; position: relative; cursor: pointer; flex: none; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #fff; transition: transform 0.16s; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
 .switch[aria-checked='true'] { background: var(--brand); }
 .switch[aria-checked='true']::after { transform: translateX(19px); }
 
-.modal-backdrop { position: fixed; inset: 0; background: rgba(10, 10, 10, 0.55); display: grid; place-items: center; padding: 16px; z-index: 60; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(10, 10, 10, 0.55); display: grid; place-items: center; padding: 16px; z-index: 70; }
 .modal { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--line); width: min(520px, 100%); max-height: 90vh; overflow: auto; box-shadow: var(--shadow); }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.modal-head h2 { min-width: 0; }
 .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
-.modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
 .empty h3 { color: var(--ink); margin-bottom: 6px; }
@@ -433,26 +460,147 @@ textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
 .toast-stack { position: fixed; bottom: 18px; right: 18px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
 .toast { background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: var(--radius); font-size: 0.84rem; box-shadow: var(--shadow); max-width: 340px; }
 
+/* ---- Mobile floating dock ---------------------------------------------- */
+/* Hidden on desktop (sidebar rules above); shown at ≤960px below. */
+.mobile-dock-root { display: none; }
+.dock-backdrop {
+  position: fixed; inset: 0; z-index: 0;
+  border: 0; background: transparent; cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-dock {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px; border-radius: 999px;
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  box-shadow: var(--dock-shadow);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+.dock-item {
+  flex: 1 1 0; min-width: 44px; height: 48px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 999px; background: transparent;
+  color: var(--dock-ink); cursor: pointer; text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.dock-item svg { transition: transform 0.12s ease; }
+.dock-item:hover { background: var(--nav-hover); color: var(--ink); }
+.dock-item:active { transform: scale(0.94); }
+.dock-item:active svg { transform: scale(0.88); }
+.dock-item.active { background: var(--dock-active-bg); color: var(--dock-active-ink); }
+.dock-item.active:hover { background: var(--brand-hover); color: var(--dock-active-ink); }
+.dock-item:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.dock-more {
+  position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 1;
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100dvh - 150px); overflow-y: auto;
+  padding: 6px; border-radius: var(--radius-lg);
+  background: var(--dock-bg);
+  border: 1px solid var(--dock-border);
+  box-shadow: var(--dock-shadow);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  transform-origin: bottom right;
+  animation: dock-menu-in 0.18s ease-out;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.dock-more.closing { opacity: 0; transform: translateY(6px) scale(0.97); }
+@keyframes dock-menu-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dock-more-list { display: flex; flex-direction: column; }
+.dock-more-item {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 10px 12px;
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--ink);
+  font-size: 0.92rem; font-weight: 550; text-decoration: none; text-align: left;
+  cursor: pointer; width: 100%;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.dock-more-item:hover { background: var(--nav-hover); }
+.dock-more-item.active { background: var(--brand-soft); color: var(--brand-ink); font-weight: 650; }
+.dock-more-item:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.dock-more-signout {
+  margin-top: 6px; padding-top: 12px;
+  border-top: 1px solid var(--dock-border); border-radius: 0 var(--radius) var(--radius) var(--radius);
+  color: var(--muted);
+}
+.dock-more-signout:hover { color: var(--ink); }
+
 /* ---- Responsive -------------------------------------------------------- */
 @media (max-width: 960px) {
   .shell { grid-template-columns: 1fr; }
-  .side { position: static; height: auto; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .side .brand-sub, .side .nav-label, .side-foot { display: none; }
-  .brand-row { padding: 0 8px 0 0; }
-  .side .nav-item { white-space: nowrap; padding: 8px 10px; font-size: 0.83rem; border-left: 0; border-bottom: 2px solid transparent; }
-  .side .nav-item.active { border-left: 0; border-bottom-color: var(--brand); }
-  .side .nav-item svg { display: none; }
-  .content { padding: 18px 16px 60px; }
+  /* Desktop sidebar gives way to the floating dock (tablet and mobile). */
+  .side { display: none; }
+  body { overflow-x: clip; }
+  .mobile-dock-root {
+    display: block;
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: min(360px, calc(100vw - 24px));
+    z-index: 60;
+  }
+  .content { padding: 18px 16px calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .toast-stack { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 14px; }
   .topbar { padding: 12px 16px; gap: 10px; }
+  .topbar h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topbar-actions { gap: 6px; }
   .topbar-actions .lang-select { min-width: 84px; }
-  .cols-3, .cols-2 { grid-template-columns: 1fr; }
+  /* Notifications dropdown (inline width:320, anchored to the bell which
+     is not the last topbar action) becomes a fixed sheet on small screens. */
+  .topbar-actions .card {
+    position: fixed !important; right: 12px; top: 56px;
+    width: min(320px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - 140px) !important;
+  }
+  .table th, .table td { padding: 10px; }
+  /* Tablet: stats grids go 2-up instead of full-width single columns. */
+  .cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 16px form text stops iOS Safari zooming the page on focus. */
+  body .input, body textarea, body select { font-size: 16px; }
+  input[type='checkbox'], input[type='radio'] { width: 18px; height: 18px; flex: none; }
+  /* Open conversation takes the pane; the list is one tap back via .chat-back. */
+  .chat-layout.has-active .chat-list { display: none; }
+  .chat-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 14px 0; font-size: 0.82rem; font-weight: 600;
+    color: var(--muted); text-decoration: none;
+  }
+  .chat-back:hover { color: var(--ink); }
   .auth-wrap { grid-template-columns: 1fr; }
   .auth-art { display: none; }
   .chat-layout { grid-template-columns: 1fr; height: auto; }
   .chat-list { border-right: 0; max-height: 230px; border-bottom: 1px solid var(--line); }
   .chat-pane { min-height: 60vh; }
   .hero { padding: 22px 20px; }
+}
+@media (max-width: 640px) {
+  .content { padding-inline: 12px; }
+  .pad { padding: 16px; }
+  .hero { padding: 18px 16px; }
+  .cols-2, .cols-3 { grid-template-columns: 1fr; }
+  .modal-backdrop { padding: 10px; }
+  .modal { max-height: calc(100dvh - 20px); }
+  .modal-foot .btn { flex: 1 1 auto; }
+  .chat-pane { min-height: 52vh; }
+  .bubble { max-width: 88%; }
+  .rec-orb { width: 96px; height: 96px; }
+  .timer { font-size: 1.5rem; }
+  .topbar-actions .lang-select { min-width: 76px; }
+  .stat { padding: 14px 16px; }
+  .stat .k { font-size: 1.55rem; }
+  /* Toasts span the screen instead of clipping past the left edge. */
+  .toast-stack { left: 12px; right: 12px; }
+  .toast { max-width: none; }
+  /* Transcript annotation popover can scroll instead of running off-screen. */
+  .popover { max-height: 50dvh; overflow-y: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

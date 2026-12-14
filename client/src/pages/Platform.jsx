@@ -20,7 +20,7 @@ export function PlatformOverview() {
       </div>
       <div className="card pad">
         <h2 style={{ marginBottom: 10 }}>Centres</h2>
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>Centre</th><th>Status</th><th>Students</th><th>Teachers</th><th>Admins</th></tr></thead>
           <tbody>
             {d.tenants.map((t) => (
@@ -31,7 +31,7 @@ export function PlatformOverview() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
       <div className="card pad">
         <h2 style={{ marginBottom: 10 }}>Recent platform activity</h2>

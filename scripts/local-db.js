@@ -52,7 +52,7 @@ function canConnect(host, port, timeout = 1000) {
     socket.once('error', () => done(false));
   });
 }
-
+  
 async function verifyMongoConnection(uri) {
   try {
     await mongoose.connect(uri, {

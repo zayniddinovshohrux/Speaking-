@@ -37,10 +37,10 @@ export function AdminOverview() {
           <div className="card pad">
             <h2 style={{ marginBottom: 10 }}>Teacher workload</h2>
             {d.teacherWorkload.length === 0 ? <Empty title={t('teacher.noGrades')} /> : (
-              <table className="table">
+              <div className="table-wrap"><table className="table">
                 <thead><tr><th>{t('admin.teacherCol')}</th><th>{t('common.graded')}</th><th>{t('admin.average')}</th></tr></thead>
                 <tbody>{d.teacherWorkload.map((t) => <tr key={t.teacherId}><td>{t.name}</td><td>{t.graded}</td><td>{t.average}</td></tr>)}</tbody>
-              </table>
+              </table></div>
             )}
           </div>
         </>
@@ -221,7 +221,7 @@ export function AdminAccounts() {
       <div className="card pad">
         <h2 style={{ marginBottom: 10 }}>Teacher–student connections</h2>
         {!assignments ? <Loading rows={2} /> : assignments.length === 0 ? <Empty title={t('admin.noConnections')}>{t('admin.connect')}</Empty> : (
-          <table className="table">
+          <div className="table-wrap"><table className="table">
             <thead><tr><th>{t('admin.teacherCol')}</th><th>{t('admin.studentCol')}</th><th>{t('admin.connected')}</th><th /></tr></thead>
             <tbody>
               {assignments.map((a) => (
@@ -233,7 +233,7 @@ export function AdminAccounts() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 

@@ -101,6 +101,8 @@ const uz = {
   'nav.chat': 'Suhbat',
   'nav.platformFallback': 'Platforma',
   'nav.teacherSuffix': 'o‘qituvchi',
+  'nav.more': 'Yana',
+  'nav.mobileNav': 'Mobil navigatsiya',
 
   'common.signOut': 'Chiqish',
   'common.notifications': 'Bildirishnomalar',
@@ -372,6 +374,8 @@ const ru = {
   'nav.chat': 'Чат',
   'nav.platformFallback': 'Платформа',
   'nav.teacherSuffix': 'преподаватель',
+  'nav.more': 'Ещё',
+  'nav.mobileNav': 'Мобильная навигация',
 
   'common.signOut': 'Выйти',
   'common.notifications': 'Уведомления',
@@ -634,6 +638,8 @@ const en = {
   'nav.chat': 'Chats',
   'nav.platformFallback': 'Platform',
   'nav.teacherSuffix': 'teacher',
+  'nav.more': 'More',
+  'nav.mobileNav': 'Mobile navigation',
 
   'common.signOut': 'Sign out',
   'common.notifications': 'Notifications',
