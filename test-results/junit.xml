@@ -1,161 +1,262 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="111" failures="4" errors="0" time="13.724">
-    <testsuite name="test/api.test.js" timestamp="2026-12-13T15:11:15.838Z" hostname="wz" tests="46" failures="0" errors="0" skipped="0" time="5.141380843">
-        <testcase classname="test/api.test.js" name="authentication &gt; rejects a wrong password without revealing the account exists" time="0.095564588">
+<testsuites name="vitest tests" tests="155" failures="4" errors="0" time="25.758">
+    <testsuite name="test/api.test.js" timestamp="2026-12-14T17:58:48.312Z" hostname="wz" tests="46" failures="0" errors="0" skipped="0" time="7.382814318">
+        <testcase classname="test/api.test.js" name="authentication &gt; rejects a wrong password without revealing the account exists" time="0.100590055">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; gives the same generic error for an unknown username" time="0.045100433">
+        <testcase classname="test/api.test.js" name="authentication &gt; gives the same generic error for an unknown username" time="0.069716025">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; signs in and sets HttpOnly cookies" time="0.069767554">
+        <testcase classname="test/api.test.js" name="authentication &gt; signs in and sets HttpOnly cookies" time="0.077527613">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; blocks unauthenticated API access" time="0.004423615">
+        <testcase classname="test/api.test.js" name="authentication &gt; blocks unauthenticated API access" time="0.004998333">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; invalidates the access token after logout" time="0.072225173">
+        <testcase classname="test/api.test.js" name="authentication &gt; invalidates the access token after logout" time="0.083300342">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; creates a student account through an enrollment code" time="0.056870582">
+        <testcase classname="test/api.test.js" name="authentication &gt; creates a student account through an enrollment code" time="0.062734956">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; refuses signup with an invalid enrollment code" time="0.009192248">
+        <testcase classname="test/api.test.js" name="authentication &gt; refuses signup with an invalid enrollment code" time="0.009833043">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; never allows public signup to choose a privileged role" time="0.051823975">
+        <testcase classname="test/api.test.js" name="authentication &gt; never allows public signup to choose a privileged role" time="0.059164417">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; stores a hash, never the plaintext password" time="0.003523915">
+        <testcase classname="test/api.test.js" name="authentication &gt; stores a hash, never the plaintext password" time="0.003550963">
         </testcase>
-        <testcase classname="test/api.test.js" name="authentication &gt; requires first and last name at signup" time="0.005787147">
+        <testcase classname="test/api.test.js" name="authentication &gt; requires first and last name at signup" time="0.005457474">
         </testcase>
-        <testcase classname="test/api.test.js" name="tenant isolation &gt; lets the assigned Harvard teacher read the submission" time="0.047580838">
+        <testcase classname="test/api.test.js" name="tenant isolation &gt; lets the assigned Harvard teacher read the submission" time="0.067205276">
         </testcase>
-        <testcase classname="test/api.test.js" name="tenant isolation &gt; hides a Harvard submission from a teacher from another centre" time="0.008913029">
+        <testcase classname="test/api.test.js" name="tenant isolation &gt; hides a Harvard submission from a teacher from another centre" time="0.01035305">
         </testcase>
-        <testcase classname="test/api.test.js" name="tenant isolation &gt; keeps the student list inside the tenant" time="0.014916212">
+        <testcase classname="test/api.test.js" name="tenant isolation &gt; keeps the student list inside the tenant" time="0.016411622">
         </testcase>
-        <testcase classname="test/api.test.js" name="tenant isolation &gt; never leaks a password hash through the API" time="0.008911734">
+        <testcase classname="test/api.test.js" name="tenant isolation &gt; never leaks a password hash through the API" time="0.010451489">
         </testcase>
-        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a student from centre settings" time="0.008491208">
+        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a student from centre settings" time="0.016450479">
         </testcase>
-        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a student from centre analytics" time="0.009417072">
+        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a student from centre analytics" time="0.016093653">
         </testcase>
-        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a teacher from super-admin routes" time="0.005764086">
+        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a teacher from super-admin routes" time="0.007955014">
         </testcase>
-        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a centre admin from super-admin routes" time="0.005577112">
+        <testcase classname="test/api.test.js" name="role permissions &gt; blocks a centre admin from super-admin routes" time="0.007770508">
         </testcase>
-        <testcase classname="test/api.test.js" name="role permissions &gt; does not let a student promote themselves" time="0.019841042">
+        <testcase classname="test/api.test.js" name="role permissions &gt; does not let a student promote themselves" time="0.038631458">
         </testcase>
-        <testcase classname="test/api.test.js" name="role permissions &gt; prevents a centre admin from creating a super admin" time="0.008676627">
+        <testcase classname="test/api.test.js" name="role permissions &gt; prevents a centre admin from creating a super admin" time="0.010533653">
         </testcase>
-        <testcase classname="test/api.test.js" name="grading &gt; rejects a score above the configured scale" time="0.010101475">
+        <testcase classname="test/api.test.js" name="grading &gt; rejects a score above the configured scale" time="0.012704165">
         </testcase>
-        <testcase classname="test/api.test.js" name="grading &gt; rejects a non-numeric score" time="0.008105162">
+        <testcase classname="test/api.test.js" name="grading &gt; rejects a non-numeric score" time="0.016564276">
         </testcase>
-        <testcase classname="test/api.test.js" name="grading &gt; refuses grading by a student" time="0.007685198">
+        <testcase classname="test/api.test.js" name="grading &gt; refuses grading by a student" time="0.013326403">
         </testcase>
-        <testcase classname="test/api.test.js" name="grading &gt; saves a valid grade and reflects it in the student average" time="0.041026268">
+        <testcase classname="test/api.test.js" name="grading &gt; saves a valid grade and reflects it in the student average" time="0.070339184">
         </testcase>
-        <testcase classname="test/api.test.js" name="grading &gt; excludes ungraded submissions from the average" time="0.043653413">
+        <testcase classname="test/api.test.js" name="grading &gt; excludes ungraded submissions from the average" time="0.048966631">
         </testcase>
-        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; refuses to submit twice from the same draft" time="0.046372083">
+        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; refuses to submit twice from the same draft" time="0.067653225">
         </testcase>
-        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; rejects a transcript that is too short" time="0.020587329">
+        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; rejects a transcript that is too short" time="0.029290515">
         </testcase>
-        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; autosaves the client-shaped transcript payload and persists it verbatim" time="0.064413409">
+        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; autosaves the client-shaped transcript payload and persists it verbatim" time="0.098022634">
         </testcase>
-        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; keeps the original transcript unchanged when a teacher adds a correction" time="0.061944445">
+        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; keeps the original transcript unchanged when a teacher adds a correction" time="0.092039601">
         </testcase>
-        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; rejects a correction whose offsets do not match the transcript" time="0.038988351">
+        <testcase classname="test/api.test.js" name="submissions and transcript integrity &gt; rejects a correction whose offsets do not match the transcript" time="0.049685533">
         </testcase>
-        <testcase classname="test/api.test.js" name="chat &gt; stores and returns a message" time="0.028537478">
+        <testcase classname="test/api.test.js" name="chat &gt; stores and returns a message" time="0.035743879">
         </testcase>
-        <testcase classname="test/api.test.js" name="chat &gt; rejects an empty message" time="0.008409008">
+        <testcase classname="test/api.test.js" name="chat &gt; rejects an empty message" time="0.01042092">
         </testcase>
-        <testcase classname="test/api.test.js" name="chat &gt; blocks a teacher from another tenant" time="0.00827492">
+        <testcase classname="test/api.test.js" name="chat &gt; blocks a teacher from another tenant" time="0.011512207">
         </testcase>
-        <testcase classname="test/api.test.js" name="chat &gt; only lets a student message an assigned teacher" time="0.008326474">
+        <testcase classname="test/api.test.js" name="chat &gt; only lets a student message an assigned teacher" time="0.01393729">
         </testcase>
-        <testcase classname="test/api.test.js" name="settings and preferences &gt; persists the appearance preference" time="0.019499735">
+        <testcase classname="test/api.test.js" name="settings and preferences &gt; persists the appearance preference" time="0.019629399">
         </testcase>
-        <testcase classname="test/api.test.js" name="settings and preferences &gt; persists the grammar and quote toggles independently" time="0.01808006">
+        <testcase classname="test/api.test.js" name="settings and preferences &gt; persists the grammar and quote toggles independently" time="0.015978804">
         </testcase>
-        <testcase classname="test/api.test.js" name="settings and preferences &gt; skips grammar analysis when the student has turned it off" time="0.028623595">
+        <testcase classname="test/api.test.js" name="settings and preferences &gt; skips grammar analysis when the student has turned it off" time="0.030260105">
         </testcase>
-        <testcase classname="test/api.test.js" name="settings and preferences &gt; rejects a duplicate username change" time="0.008223028">
+        <testcase classname="test/api.test.js" name="settings and preferences &gt; rejects a duplicate username change" time="0.012593871">
         </testcase>
-        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; rejects a role change on PATCH /users/:id instead of silently ignoring it" time="0.019443783">
+        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; rejects a role change on PATCH /users/:id instead of silently ignoring it" time="0.026311696">
         </testcase>
-        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; still allows a supported account update" time="0.016611551">
+        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; still allows a supported account update" time="0.015877032">
         </testcase>
-        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; rejects an unknown field rather than ignoring it" time="0.00988964">
+        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; rejects an unknown field rather than ignoring it" time="0.00911197">
         </testcase>
-        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; rejects a level change on a teacher" time="0.00891081">
+        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; rejects a level change on a teacher" time="0.010588027">
         </testcase>
-        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; refuses to suspend the centre’s only active admin" time="0.010690921">
+        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; refuses to suspend the centre’s only active admin" time="0.009360756">
         </testcase>
-        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; lets a super admin read and edit their own profile without a tenant" time="0.112776779">
+        <testcase classname="test/api.test.js" name="admin account edits and platform self-service &gt; lets a super admin read and edit their own profile without a tenant" time="0.129688451">
         </testcase>
-        <testcase classname="test/api.test.js" name="pagination hardening &gt; returns a finite page for absurd values instead of null" time="0.01143894">
+        <testcase classname="test/api.test.js" name="pagination hardening &gt; returns a finite page for absurd values instead of null" time="0.010588107">
         </testcase>
-        <testcase classname="test/api.test.js" name="pagination hardening &gt; clamps negative and non-numeric values" time="0.010073306">
-        </testcase>
-    </testsuite>
-    <testsuite name="test/i18n.test.jsx" timestamp="2026-12-13T15:11:15.849Z" hostname="wz" tests="4" failures="0" errors="0" skipped="0" time="0.010806201">
-        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; resolves every core key in Uzbek, Russian and English" time="0.007402814">
-        </testcase>
-        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; keeps navigation distinct per language" time="0.000515387">
-        </testcase>
-        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; fills placeholders" time="0.000853035">
-        </testcase>
-        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; falls back to English for an unknown language" time="0.000203538">
+        <testcase classname="test/api.test.js" name="pagination hardening &gt; clamps negative and non-numeric values" time="0.01195428">
         </testcase>
     </testsuite>
-    <testsuite name="test/speech-bridge.test.js" timestamp="2026-12-13T15:11:15.850Z" hostname="wz" tests="9" failures="0" errors="0" skipped="0" time="0.01616522">
-        <testcase classname="test/speech-bridge.test.js" name="deepgramParams &gt; pins raw PCM only for the pcm16 format" time="0.003610651">
+    <testsuite name="test/bootstrap.test.js" timestamp="2026-12-14T17:58:48.332Z" hostname="wz" tests="12" failures="0" errors="0" skipped="0" time="3.513152977">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; creates a tenant-less super admin with a hashed password" time="0.144021434">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="deepgramParams &gt; validates language and keeps spoken fillers" time="0.000805522">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; reads credentials from the environment by default" time="0.194789038">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; buffers audio arriving before the upstream opens and flushes in order" time="0.003573657">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; is idempotent: a second run changes nothing, even with a different password" time="0.242235581">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; forwards Deepgram results wrapped for the browser" time="0.000766892">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; never creates a second super admin when one already exists under another name" time="0.121653644">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; notifies and closes the browser socket when the upstream drops" time="0.000579948">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; refuses to take over a username that belongs to a regular account" time="0.123496126">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; reports a provider error instead of hanging when the handshake fails" time="0.001296536">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; reports not_configured and invalid_config without creating anyone" time="0.019598706">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; caps pre-open buffering instead of growing without bound" time="0.001514974">
+        <testcase classname="test/bootstrap.test.js" name="super admin bootstrap &gt; cannot be reached through public signup (role field is ignored)" time="0.238724163">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; notifies the browser exactly once when upstream errors then closes" time="0.001129858">
+        <testcase classname="test/bootstrap.test.js" name="first learning centre + signup + login &gt; super admin creates an active tenant and receives its enrollment code" time="0.150642279">
         </testcase>
-        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; cleanup sends CloseStream exactly once" time="0.000683811">
+        <testcase classname="test/bootstrap.test.js" name="first learning centre + signup + login &gt; a student cannot create tenants (403) and never sees enrollment codes" time="0.24189723">
         </testcase>
-    </testsuite>
-    <testsuite name="test/speech-pipeline.test.js" timestamp="2026-12-13T15:11:15.853Z" hostname="wz" tests="2" failures="0" errors="0" skipped="0" time="0.112008297">
-        <testcase classname="test/speech-pipeline.test.js" name="speech pipeline (real sockets, fake Deepgram) &gt; streams PCM to Deepgram and returns interim, final, and finalize completion" time="0.080956674">
+        <testcase classname="test/bootstrap.test.js" name="first learning centre + signup + login &gt; signup works with the issued code in any case, then login works" time="0.282931473">
         </testcase>
-        <testcase classname="test/speech-pipeline.test.js" name="speech pipeline (real sockets, fake Deepgram) &gt; propagates an upstream drop to the browser client instead of hanging" time="0.029199279">
+        <testcase classname="test/bootstrap.test.js" name="first learning centre + signup + login &gt; rejects invalid, suspended-centre, cross-centre, and slug-as-code signups" time="0.172617018">
         </testcase>
-    </testsuite>
-    <testsuite name="test/speech-stream.test.js" timestamp="2026-12-13T15:11:15.853Z" hostname="wz" tests="11" failures="0" errors="0" skipped="0" time="0.013835994">
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; shows interim text while speaking and replaces it as it evolves" time="0.002842219">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; replaces interim with its final and preserves earlier finals" time="0.001055968">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; never duplicates a retransmitted final segment" time="0.000397427">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; resets dedupe keys on a new stream epoch without losing finalized text" time="0.000399544">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; keeps genuine repetitions spoken at different times" time="0.000538216">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; finalizes a pending interim on pause (Finalize flush) without losing it" time="0.000717603">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; clears interim on UtteranceEnd and ignores empty interims" time="0.000443392">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; preserves the exact spoken words, including fillers and repeats" time="0.000240214">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="PCM conversion &gt; converts float samples to clamped Int16" time="0.001802468">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="PCM conversion &gt; resamples 48 kHz to 16 kHz and is identity at equal rates" time="0.001597643">
-        </testcase>
-        <testcase classname="test/speech-stream.test.js" name="PCM conversion &gt; batches samples into 100 ms chunks and flushes partial tails" time="0.000985434">
+        <testcase classname="test/bootstrap.test.js" name="first learning centre + signup + login &gt; keeps tenants isolated: a code only ever joins its own centre" time="0.221098087">
         </testcase>
     </testsuite>
-    <testsuite name="test/ui-smoke.test.jsx" timestamp="2026-12-13T15:11:15.856Z" hostname="wz" tests="39" failures="4" errors="0" skipped="0" time="3.593436037">
-        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts student at / without crashing" time="0.140962054">
+    <testsuite name="test/i18n.test.jsx" timestamp="2026-12-14T17:58:48.335Z" hostname="wz" tests="4" failures="0" errors="0" skipped="0" time="0.013242939">
+        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; resolves every core key in Uzbek, Russian and English" time="0.008252192">
+        </testcase>
+        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; keeps navigation distinct per language" time="0.000815576">
+        </testcase>
+        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; fills placeholders" time="0.001011038">
+        </testcase>
+        <testcase classname="test/i18n.test.jsx" name="interface languages &gt; falls back to English for an unknown language" time="0.000313364">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/mobile-dock.test.jsx" timestamp="2026-12-14T17:58:48.336Z" hostname="wz" tests="17" failures="0" errors="0" skipped="0" time="1.125619968">
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; student: home, chats, speaking, history; settings in More" time="0.005274866">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; teacher: overview, submissions, students, chats" time="0.001279879">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; centre admin: overview, students, submissions, teachers (no Chats in nav)" time="0.00117253">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; centre admin who teaches gets My teaching and Chats in the dock" time="0.001606238">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; super admin: platform, tenants, users, health (no Chats in nav)" time="0.001072523">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; no two destinations share an icon within any role (admin/teacher regression)" time="0.002292608">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; never surfaces a path outside the authorised nav" time="0.000973019">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="splitNav picks four primary destinations per role &gt; tops up from the authorised list if a primary path is missing" time="0.000892845">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="isPathActive mirrors the sidebar end matching &gt; roots match exactly, others match descendants" time="0.00129641">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="MobileDock rendering &gt; shows exactly four icon-only links (incl. Chats) plus the More button" time="0.053862848">
+            <system-err>
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="MobileDock rendering &gt; marks the current route active in the dock" time="0.008082021">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="MobileDock rendering &gt; marks More active when the current route lives in the More menu" time="0.007520217">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="MobileDock rendering &gt; renders no unauthorised destinations for a student" time="0.067365449">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="More menu interactions &gt; opens with the remaining links and closes on Escape, returning focus" time="0.246296225">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="More menu interactions &gt; closes when the backdrop is clicked" time="0.241119723">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="More menu interactions &gt; closes when a destination is selected and marks it active" time="0.240646696">
+        </testcase>
+        <testcase classname="test/mobile-dock.test.jsx" name="More menu interactions &gt; offers sign-out and invokes the callback" time="0.242328834">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/modal-typing.test.jsx" timestamp="2026-12-14T17:58:48.341Z" hostname="wz" tests="4" failures="0" errors="0" skipped="0" time="0.141311832">
+        <testcase classname="test/modal-typing.test.jsx" name="Modal popup typing &gt; keeps focus and accepts consecutive characters in the second field" time="0.112805837">
+        </testcase>
+        <testcase classname="test/modal-typing.test.jsx" name="Modal popup typing &gt; accepts consecutive characters in the first field too" time="0.01409516">
+        </testcase>
+        <testcase classname="test/modal-typing.test.jsx" name="Modal popup typing &gt; focuses the first body field (not the X close button) on open" time="0.006089352">
+        </testcase>
+        <testcase classname="test/modal-typing.test.jsx" name="Modal popup typing &gt; still closes on Escape (keyboard shortcut outside/inside fields intact)" time="0.005969496">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/responsive-css.test.js" timestamp="2026-12-14T17:58:48.342Z" hostname="wz" tests="11" failures="0" errors="0" skipped="0" time="0.007781852">
+        <testcase classname="test/responsive-css.test.js" name="global overflow guards &gt; wraps long unbroken strings instead of overflowing" time="0.001768037">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="global overflow guards &gt; lets flex/grid children shrink below content size" time="0.000545089">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="global overflow guards &gt; gives listing tables a scroll container" time="0.000298188">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤960px rules &gt; pins the notifications panel as a fixed sheet within the viewport" time="0.000316623">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤960px rules &gt; uses two columns for stats grids on tablet widths" time="0.000330269">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤960px rules &gt; uses 16px form text so iOS does not zoom on focus" time="0.000260923">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤960px rules &gt; hides the chat list when a conversation is open and shows the back link" time="0.000262544">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤640px rules &gt; stacks two/three column grids to one" time="0.000192301">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤640px rules &gt; spans toasts across the screen instead of clipping them" time="0.000501704">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤640px rules &gt; caps the transcript popover height with scrolling" time="0.000223266">
+        </testcase>
+        <testcase classname="test/responsive-css.test.js" name="≤640px rules &gt; keeps modals inside small viewports" time="0.000167794">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/speech-bridge.test.js" timestamp="2026-12-14T17:58:48.343Z" hostname="wz" tests="9" failures="0" errors="0" skipped="0" time="0.022751184">
+        <testcase classname="test/speech-bridge.test.js" name="deepgramParams &gt; pins raw PCM only for the pcm16 format" time="0.00462966">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="deepgramParams &gt; validates language and keeps spoken fillers" time="0.00115251">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; buffers audio arriving before the upstream opens and flushes in order" time="0.004954575">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; forwards Deepgram results wrapped for the browser" time="0.001357512">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; notifies and closes the browser socket when the upstream drops" time="0.001080241">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; reports a provider error instead of hanging when the handshake fails" time="0.002310231">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; caps pre-open buffering instead of growing without bound" time="0.001841116">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; notifies the browser exactly once when upstream errors then closes" time="0.001505511">
+        </testcase>
+        <testcase classname="test/speech-bridge.test.js" name="bridgeDeepgram &gt; cleanup sends CloseStream exactly once" time="0.00088919">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/speech-pipeline.test.js" timestamp="2026-12-14T17:58:48.345Z" hostname="wz" tests="2" failures="0" errors="0" skipped="0" time="0.116004709">
+        <testcase classname="test/speech-pipeline.test.js" name="speech pipeline (real sockets, fake Deepgram) &gt; streams PCM to Deepgram and returns interim, final, and finalize completion" time="0.085501701">
+        </testcase>
+        <testcase classname="test/speech-pipeline.test.js" name="speech pipeline (real sockets, fake Deepgram) &gt; propagates an upstream drop to the browser client instead of hanging" time="0.028485837">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/speech-stream.test.js" timestamp="2026-12-14T17:58:48.346Z" hostname="wz" tests="11" failures="0" errors="0" skipped="0" time="0.011655185">
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; shows interim text while speaking and replaces it as it evolves" time="0.002662013">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; replaces interim with its final and preserves earlier finals" time="0.000762456">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; never duplicates a retransmitted final segment" time="0.000353225">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; resets dedupe keys on a new stream epoch without losing finalized text" time="0.000374729">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; keeps genuine repetitions spoken at different times" time="0.000675568">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; finalizes a pending interim on pause (Finalize flush) without losing it" time="0.00065938">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; clears interim on UtteranceEnd and ignores empty interims" time="0.000346461">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="live transcript segments &gt; preserves the exact spoken words, including fillers and repeats" time="0.000208864">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="PCM conversion &gt; converts float samples to clamped Int16" time="0.001310371">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="PCM conversion &gt; resamples 48 kHz to 16 kHz and is identity at equal rates" time="0.001159064">
+        </testcase>
+        <testcase classname="test/speech-stream.test.js" name="PCM conversion &gt; batches samples into 100 ms chunks and flushes partial tails" time="0.00072875">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/ui-smoke.test.jsx" timestamp="2026-12-14T17:58:48.348Z" hostname="wz" tests="39" failures="4" errors="0" skipped="0" time="3.705534881">
+        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts student at / without crashing" time="0.157722723">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
@@ -171,7 +272,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts teacher at /teacher without crashing" time="0.042159347">
+        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts teacher at /teacher without crashing" time="0.045432576">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -184,7 +285,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts center_admin at /admin without crashing" time="0.023024271">
+        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts center_admin at /admin without crashing" time="0.034430953">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -197,7 +298,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts super_admin at /platform without crashing" time="0.020131232">
+        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; mounts super_admin at /platform without crashing" time="0.02559787">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -210,30 +311,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; keeps the language picker inline with the theme and bell buttons" time="0.030512533">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; shows the sign-in form when there is no session" time="0.04097788">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /" time="0.02257982">
+        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; keeps the language picker inline with the theme and bell buttons" time="0.030001552">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -247,7 +325,30 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /speaking" time="0.037481003">
+        <testcase classname="test/ui-smoke.test.jsx" name="application shell renders for every role &gt; shows the sign-in form when there is no session" time="0.040030191">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /" time="0.026256285">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /speaking" time="0.041456237">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -259,9 +360,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -273,7 +374,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /history" time="0.017301178">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /history" time="0.024210121">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -286,138 +387,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /chats" time="0.01589392">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /settings" time="0.027648799">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher" time="0.017478761">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/students" time="0.013775991">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/submissions" time="0.013444421">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/tasks" time="0.020015931">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /chats" time="0.011370271">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/analytics" time="0.01259118">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /settings" time="0.018461496">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin" time="0.021867302">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/students" time="0.014397083">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /chats" time="0.021708114">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -431,7 +401,19 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/teachers" time="0.013143071">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; student renders /settings" time="0.030605091">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher" time="0.0206273">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -439,13 +421,37 @@ Warning: The current testing environment is not configured to support act(...)
 Not implemented: Window&apos;s scrollTo() method
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/students" time="0.017598248">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
 Warning: The current testing environment is not configured to support act(...)
 
 Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/groups" time="0.023448553">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/submissions" time="0.025983709">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/tasks" time="0.01976485">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -460,7 +466,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/submissions" time="0.014733781">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /chats" time="0.014788418">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -473,7 +479,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/analytics" time="0.023293659">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /teacher/analytics" time="0.013450609">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -486,7 +492,60 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/branding" time="0.024888579">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; teacher renders /settings" time="0.018869115">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin" time="0.0197598">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/students" time="0.01903561">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/teachers" time="0.017944768">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/groups" time="0.02491141">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -501,7 +560,33 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/accounts" time="0.020991674">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/submissions" time="0.021614569">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/analytics" time="0.020666231">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/branding" time="0.027357468">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -516,7 +601,22 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /settings" time="0.018396101">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /admin/accounts" time="0.018482183">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; center_admin renders /settings" time="0.020966489">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -528,33 +628,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform" time="0.012578247">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/tenants" time="0.011082411">
-            <system-err>
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-Not implemented: Window&apos;s scrollTo() method
-Warning: The current testing environment is not configured to support act(...)
-Warning: The current testing environment is not configured to support act(...)
-
-Warning: The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/users" time="0.010512513">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform" time="0.014054513">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -567,7 +641,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/health" time="0.014792913">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/tenants" time="0.014995225">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -580,7 +654,7 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/audit" time="0.010570184">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/users" time="0.011394801">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -589,9 +663,24 @@ Not implemented: Window&apos;s scrollTo() method
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 
+Warning: The current testing environment is not configured to support act(...)
+
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /settings" time="0.018757116">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/health" time="0.019215373">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /platform/audit" time="0.012427671">
             <system-err>
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
@@ -603,11 +692,23 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; shows native interim words while the microphone is still recording" time="0.045451051">
+        <testcase classname="test/ui-smoke.test.jsx" name="every page route renders for its role &gt; super_admin renders /settings" time="0.015076093">
+            <system-err>
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Warning: The current testing environment is not configured to support act(...)
+Not implemented: Window&apos;s scrollTo() method
+Warning: The current testing environment is not configured to support act(...)
+
+Warning: The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; shows native interim words while the microphone is still recording" time="0.046603297">
             <system-out>
-[speaking-stt] (0e2xcqki) microphone granted { secureContext: undefined, sampleTracks: 0 }
-[speaking-stt] (0e2xcqki) session_created {
-  clientRef: &apos;sess-1797174664931-025dqz&apos;,
+[speaking-stt] (zn7lq0q1) microphone granted { secureContext: undefined, sampleTracks: 0 }
+[speaking-stt] (zn7lq0q1) session_created {
+  clientRef: &apos;sess-1797271105570-x6mtv9&apos;,
   streaming: false,
   provider: &apos;browser&apos;
 }
@@ -624,9 +725,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -652,11 +753,11 @@ TypeError: Cannot read properties of undefined (reading &apos;onresult&apos;)
  ❯ test/ui-smoke.test.jsx:275:13
             </failure>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; switches to Whisper when native speech returns no words" time="2.63075538">
+        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; switches to Whisper when native speech returns no words" time="2.63500198">
             <system-out>
-[speaking-stt] (0e2xcqki) microphone granted { secureContext: undefined, sampleTracks: 0 }
-[speaking-stt] (0e2xcqki) session_created {
-  clientRef: &apos;sess-1797174664976-o22axh&apos;,
+[speaking-stt] (zn7lq0q1) microphone granted { secureContext: undefined, sampleTracks: 0 }
+[speaking-stt] (zn7lq0q1) session_created {
+  clientRef: &apos;sess-1797271105616-vuw39z&apos;,
   streaming: false,
   provider: &apos;browser&apos;
 }
@@ -673,9 +774,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -714,11 +815,11 @@ undefined
  ❯ test/ui-smoke.test.jsx:332:39
             </failure>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; transcribes the stopped audio with Whisper without browser speech recognition" time="0.028857048">
+        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; transcribes the stopped audio with Whisper without browser speech recognition" time="0.031030041">
             <system-out>
-[speaking-stt] (0e2xcqki) microphone granted { secureContext: undefined, sampleTracks: 0 }
-[speaking-stt] (0e2xcqki) session_created {
-  clientRef: &apos;sess-1797174667607-h9sp6t&apos;,
+[speaking-stt] (zn7lq0q1) microphone granted { secureContext: undefined, sampleTracks: 0 }
+[speaking-stt] (zn7lq0q1) session_created {
+  clientRef: &apos;sess-1797271108251-4md27j&apos;,
   streaming: false,
   provider: &apos;browser&apos;
 }
@@ -728,6 +829,7 @@ undefined
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
+
 Warning: The current testing environment is not configured to support act(...)
     at Speaking (/home/wz/wzHome/Speaking+/client/src/pages/Speaking.jsx:26:45)
     at RenderedRoute (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:535:7)
@@ -735,9 +837,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -763,11 +865,11 @@ TypeError: Cannot read properties of null (reading &apos;onText&apos;)
  ❯ test/ui-smoke.test.jsx:385:13
             </failure>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; starts audio when waveform setup and preferred MIME types are unavailable" time="0.030937886">
+        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; starts audio when waveform setup and preferred MIME types are unavailable" time="0.026086299">
             <system-out>
-[speaking-stt] (0e2xcqki) microphone granted { secureContext: undefined, sampleTracks: 0 }
-[speaking-stt] (0e2xcqki) session_created {
-  clientRef: &apos;sess-1797174667637-0mx8da&apos;,
+[speaking-stt] (zn7lq0q1) microphone granted { secureContext: undefined, sampleTracks: 0 }
+[speaking-stt] (zn7lq0q1) session_created {
+  clientRef: &apos;sess-1797271108282-js91md&apos;,
   streaming: false,
   provider: &apos;browser&apos;
 }
@@ -784,9 +886,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -807,20 +909,20 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; saves final socket transcription when browser recognition is unavailable" time="0.046526362">
+        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; saves final socket transcription when browser recognition is unavailable" time="0.049979888">
             <system-out>
-[speaking-stt] (0e2xcqki) microphone granted { secureContext: undefined, sampleTracks: 0 }
-[speaking-stt] (0e2xcqki) session_created {
-  clientRef: &apos;sess-1797174667667-sxzsrk&apos;,
+[speaking-stt] (zn7lq0q1) microphone granted { secureContext: undefined, sampleTracks: 0 }
+[speaking-stt] (zn7lq0q1) session_created {
+  clientRef: &apos;sess-1797271108308-nnj22b&apos;,
   streaming: true,
   provider: &apos;deepgram&apos;
 }
 
-[speaking-stt] (0e2xcqki) speech socket open (awaiting provider ready) { format: &apos;container&apos;, queued: 0 }
-[speaking-stt] (0e2xcqki) finalize sent to provider; awaiting outstanding results 
-[speaking-stt] (0e2xcqki) final segment received { chars: 14, speechFinal: true }
-[speaking-stt] (0e2xcqki) recording stopped; final transcript settled { chars: 14, audioBytes: 14 }
-[speaking-stt] (0e2xcqki) transcript persisted to draft { chars: 14 }
+[speaking-stt] (zn7lq0q1) speech socket open (awaiting provider ready) { format: &apos;container&apos;, queued: 0 }
+[speaking-stt] (zn7lq0q1) finalize sent to provider; awaiting outstanding results 
+[speaking-stt] (zn7lq0q1) final segment received { chars: 14, speechFinal: true }
+[speaking-stt] (zn7lq0q1) recording stopped; final transcript settled { chars: 14, audioBytes: 14 }
+[speaking-stt] (zn7lq0q1) transcript persisted to draft { chars: 14 }
 
             </system-out>
             <system-err>
@@ -834,9 +936,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -851,7 +953,7 @@ Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
-[speaking-stt] (0e2xcqki) pcm capture unavailable; using container fallback { format: &apos;container&apos; }
+[speaking-stt] (zn7lq0q1) pcm capture unavailable; using container fallback { format: &apos;container&apos; }
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 
@@ -871,11 +973,11 @@ Warning: The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; falls back to browser transcription when the speech socket fails" time="0.028238217">
+        <testcase classname="test/ui-smoke.test.jsx" name="speaking recorder &gt; falls back to browser transcription when the speech socket fails" time="0.026863634">
             <system-out>
-[speaking-stt] (0e2xcqki) microphone granted { secureContext: undefined, sampleTracks: 0 }
-[speaking-stt] (0e2xcqki) session_created {
-  clientRef: &apos;sess-1797174667713-unk2kb&apos;,
+[speaking-stt] (zn7lq0q1) microphone granted { secureContext: undefined, sampleTracks: 0 }
+[speaking-stt] (zn7lq0q1) session_created {
+  clientRef: &apos;sess-1797271108358-6wuy09&apos;,
   streaming: true,
   provider: &apos;deepgram&apos;
 }
@@ -892,9 +994,9 @@ Warning: The current testing environment is not configured to support act(...)
     at main
     at div
     at div
-    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:236:67)
+    at Shell (/home/wz/wzHome/Speaking+/client/src/App.jsx:238:67)
     at ToastProvider (/home/wz/wzHome/Speaking+/client/src/components.jsx:11:26)
-    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:693:54)
+    at App (/home/wz/wzHome/Speaking+/client/src/App.jsx:701:54)
     at SessionProvider (/home/wz/wzHome/Speaking+/client/src/api.jsx:32:28)
     at Router (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
     at MemoryRouter (/home/wz/wzHome/Speaking+/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
@@ -909,7 +1011,7 @@ Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
-[speaking-stt] (0e2xcqki) pcm capture unavailable; using container fallback { format: &apos;container&apos; }
+[speaking-stt] (zn7lq0q1) pcm capture unavailable; using container fallback { format: &apos;container&apos; }
 Warning: The current testing environment is not configured to support act(...)
 Warning: The current testing environment is not configured to support act(...)
 

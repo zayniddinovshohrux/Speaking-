@@ -1,0 +1,11 @@
+{
+  "name": "Speaking+",
+  "short_name": "Speaking+",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EB0000",
+  "theme_color": "#EB0000",
+  "orientation": "portrait",
+  "prefer_related_applications": false
+}
