@@ -94,7 +94,17 @@ export function createApp() {
   if (env.isProd) {
     const dist = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(dist)) {
-      app.use(express.static(dist, { maxAge: '1h', index: false }));
+      app.use(express.static(dist, {
+        maxAge: '1h',
+        index: false,
+        // The service worker and manifest must be revalidated every load so
+        // updates/installability fixes take effect without a stale cache.
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('/sw.js') || filePath.endsWith('/manifest.json')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      }));
       app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) return next();
         res.sendFile(path.join(dist, 'index.html'));
