@@ -6,9 +6,21 @@ import { logger } from './lib/logger.js';
 import { createApp } from './app.js';
 import { initSockets } from './sockets/io.js';
 import { attachSpeechSocket } from './sockets/speech.js';
+import { bootstrapSuperAdmin } from './services/bootstrapSuperAdmin.js';
 
 async function main() {
   await connectDb();
+  // One-time, opt-in super-admin bootstrap (BOOTSTRAP_SUPER_ADMIN=true).
+  // Creates the account only when no super admin exists; a failure here
+  // must not stop the server from starting and reporting health/login.
+  if (env.bootstrapSuperAdmin) {
+    try {
+      const { status } = await bootstrapSuperAdmin();
+      logger.info({ status }, 'super_admin_bootstrap_checked');
+    } catch (err) {
+      logger.error({ err }, 'super_admin_bootstrap_failed');
+    }
+  }
   const app = createApp();
   const server = http.createServer(app);
   const io = initSockets(server, { corsOrigins: env.trustedOrigins });

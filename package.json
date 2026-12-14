@@ -9,6 +9,7 @@
     "start": "node scripts/start.js",
     "build": "vite build",
     "seed": "node scripts/seed.js",
+    "bootstrap:admin": "node server/src/bootstrap-super-admin.js",
     "test": "vitest run --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml",
     "test:watch": "vitest"
   },

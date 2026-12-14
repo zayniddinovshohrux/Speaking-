@@ -33,9 +33,18 @@ services:
         generateValue: true
       - key: SUPER_ADMIN_USERNAME
         value: shohrux
-      # Used by the first `npm run seed`. Change it before real users exist.
+      # Password for the one-time super-admin bootstrap below. Never reuse a
+      # password from anywhere else; change it again from Settings after
+      # signing in if this value was ever shared.
       - key: SUPER_ADMIN_PASSWORD
         sync: false
+      # One-time bootstrap switch. Set to `true` ONLY for the first deploy,
+      # then back to `false` (the env-gated startup check runs
+      # `bootstrapSuperAdmin()` when true; it is a no-op once a super admin
+      # exists, but there is no reason to leave it on). Leave `false` to
+      # bootstrap later from the Render shell with `npm run bootstrap:admin`.
+      - key: BOOTSTRAP_SUPER_ADMIN
+        value: "false"
       # 'deepgram' is safe without a key: speechStatus() then reports the
       # provider as not configured and recording still works. Add
       # DEEPGRAM_API_KEY (server-side only) to enable live Nova-3 streaming.

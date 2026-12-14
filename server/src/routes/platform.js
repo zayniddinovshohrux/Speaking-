@@ -320,7 +320,8 @@ router.patch(
     if (input.features) tenant.features = { ...tenant.features.toObject?.() ?? tenant.features, ...input.features };
     if (input.settings) {
       for (const [k, v] of Object.entries(input.settings)) {
-        if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') tenant.settings[k] = v;
+        // Enrollment codes are canonical uppercase so signup matching is stable.
+        tenant.settings[k] = k === 'studentEnrollmentCode' && typeof v === 'string' ? v.trim().toUpperCase() : v;
       }
       tenant.markModified('settings');
     }

@@ -54,7 +54,11 @@ router.post(
   signupLimiter,
   asyncHandler(async (req, res) => {
     const input = signupSchema.parse(req.body);
-    const tenant = await Tenant.findOne({ 'settings.studentEnrollmentCode': input.enrollmentCode.toUpperCase(), status: 'active' });
+    // Codes are issued uppercase, but match case-insensitively (anchored,
+    // escaped) so a code stored or typed in any case still matches.
+    const code = input.enrollmentCode.trim().toUpperCase();
+    const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const tenant = await Tenant.findOne({ 'settings.studentEnrollmentCode': new RegExp(`^${escapedCode}$`, 'i'), status: 'active' });
     if (!tenant) throw badRequest('That enrollment code is not valid for an active learning center.', { enrollmentCode: 'Check the code with your learning center.' });
 
     const usernameLower = input.username.toLowerCase();

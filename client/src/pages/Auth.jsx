@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useSession, api } from '../api.jsx';
+import { useState } from 'react';
+import { useSession } from '../api.jsx';
 import { Alert, Field, InlineError } from '../components.jsx';
 import { useT } from '../i18n.jsx';
 import LanguageSwitcher from '../LanguageSwitcher.jsx';
@@ -8,7 +8,6 @@ export default function Auth() {
   const { login, signup } = useSession();
   const t = useT();
   const [tab, setTab] = useState('login');
-  const [tenants, setTenants] = useState([]);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
@@ -18,15 +17,13 @@ export default function Auth() {
   });
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  useEffect(() => { api('/auth/tenants').then((d) => setTenants(d.items)).catch(() => {}); }, []);
-
   const submit = async (e) => {
     e.preventDefault();
     setErr(null); setNotice(''); setBusy(true);
     try {
       if (tab === 'login') await login(form.username.trim(), form.password);
       else {
-        const res = await signup({ ...form, username: form.username.trim(), firstName: form.firstName.trim(), lastName: form.lastName.trim() });
+        const res = await signup({ ...form, username: form.username.trim(), firstName: form.firstName.trim(), lastName: form.lastName.trim(), enrollmentCode: form.enrollmentCode.trim() });
         if (res.pending) setNotice(res.message);
       }
     } catch (e2) { setErr(e2); } finally { setBusy(false); }
@@ -97,8 +94,9 @@ export default function Auth() {
               <>
                 <Field label={t('auth.confirmPassword')} id="confirmPassword"><input id="confirmPassword" className="input" type="password" required value={form.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>
                 <Field label={t('auth.centre')} id="enrollmentCode" hint={t('auth.centreHint')}>
-                  <input id="enrollmentCode" className="input" required value={form.enrollmentCode} onChange={set('enrollmentCode')} placeholder="HARVARD2026" autoCapitalize="characters" list="tenant-codes" />
-                  <datalist id="tenant-codes">{tenants.map((x) => <option key={x.id} value={x.slug.toUpperCase()} />)}</datalist>
+                  {/* No datalist: codes are per-centre secrets the public
+                      tenant directory must not suggest (it only has slugs). */}
+                  <input id="enrollmentCode" className="input" required value={form.enrollmentCode} onChange={set('enrollmentCode')} placeholder="HARVARD2026" autoCapitalize="characters" autoComplete="off" />
                 </Field>
                 <fieldset style={{ border: 0, padding: 0 }}>
                   <legend className="small" style={{ fontWeight: 600, marginBottom: 6 }}>{t('auth.appearance')}</legend>

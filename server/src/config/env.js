@@ -16,6 +16,11 @@ const schema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(7),
   SUPER_ADMIN_USERNAME: z.string().optional(),
   SUPER_ADMIN_PASSWORD: z.string().optional(),
+  SUPER_ADMIN_FIRST_NAME: z.string().optional(),
+  SUPER_ADMIN_LAST_NAME: z.string().optional(),
+  // Explicit opt-in for the startup bootstrap. Default off: a restart must
+  // never create (or touch) a privileged account unless the operator asked.
+  BOOTSTRAP_SUPER_ADMIN: z.string().optional(),
   SPEECH_PROVIDER: z.enum(['deepgram', 'browser']).default('browser'),
   DEEPGRAM_API_KEY: z.string().optional(),
   DEEPGRAM_MODEL: z.string().default('nova-3'),
@@ -63,6 +68,7 @@ function loadEnv() {
   env.llmEnabled = Boolean(env.LLM_API_KEY && env.LLM_BASE_URL);
   env.audioRetentionEnabled = true;
   env.debug = bool(process.env.DEBUG);
+  env.bootstrapSuperAdmin = bool(env.BOOTSTRAP_SUPER_ADMIN);
   return env;
 }
 
