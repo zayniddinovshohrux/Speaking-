@@ -12,7 +12,7 @@ export function PlatformOverview() {
   if (!d) return <Loading />;
   return (
     <div className="stack">
-      <div><h1>{t('platform.title')}</h1><p className="muted small">{t('platform.subtitle')}</p></div>
+      <h1>{t('platform.title')}</h1>
       <div className="grid cols-3">
         <div className="stat"><div className="eyebrow">{t('platform.tenants')}</div><div className="k">{d.totals.tenants}</div></div>
         <div className="stat"><div className="eyebrow">{t('platform.people')}</div><div className="k">{d.totals.users}</div></div>
@@ -92,7 +92,7 @@ export function PlatformTenants() {
   return (
     <div className="stack">
       <div className="row between">
-        <div><h1>{t('platform.tenants')}</h1><p className="muted small">{t('platform.tenantsSub')}</p></div>
+        <h1>{t('platform.tenants')}</h1>
         <button className="btn btn-primary" onClick={() => setCreateOpen(true)}>{t('platform.onboardCentre')}</button>
       </div>
       <InlineError error={err} />
@@ -191,7 +191,7 @@ export function PlatformUsers() {
   if (!rows) return <Loading />;
   return (
     <div className="stack">
-      <div><h1>{t('platform.users')}</h1><p className="muted small">{t('platform.usersSub')}</p></div>
+      <h1>{t('platform.users')}</h1>
       <div className="card" style={{ overflowX: 'auto' }}>
         <table className="table">
           <thead><tr><th>{t('admin.name')}</th><th>{t('auth.username')}</th><th>{t('settings.role')}</th><th>{t('platform.centreCol')}</th><th>{t('platform.createdCol')}</th></tr></thead>
@@ -223,7 +223,7 @@ export function PlatformAudit() {
   }, [q]);
   return (
     <div className="stack">
-      <div><h1>{t('platform.audit')}</h1><p className="muted small">{t('platform.auditSub')}</p></div>
+      <h1>{t('platform.audit')}</h1>
       <input className="input" placeholder={t('platform.filterPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('platform.filterAria')} style={{ maxWidth: 320 }} />
       <InlineError error={err} />
       {!d ? <Loading /> : d.items.length === 0 ? <div className="card"><Empty title={t('platform.noMatching')} /></div> : (
@@ -258,7 +258,7 @@ export function PlatformHealth() {
   if (!d) return <Loading />;
   return (
     <div className="stack">
-      <div><h1>{t('platform.health')}</h1><p className="muted small">{t('platform.healthSub')}</p></div>
+      <h1>{t('platform.health')}</h1>
       <div className="grid cols-3">
         <div className="stat"><div className="eyebrow">API</div><div className="k" style={{ fontSize: '1.5rem' }}><span className={`pill ${d.status === 'ok' ? 'pill-ok' : 'pill-warn'}`}>{d.status}</span></div><p className="small muted">{t('platform.uptime', { min: Math.floor(d.uptimeSeconds / 60) })}</p></div>
         <div className="stat"><div className="eyebrow">{t('platform.database')}</div><div className="k" style={{ fontSize: '1.5rem' }}><span className={`pill ${d.database.state === 'connected' ? 'pill-ok' : 'pill-warn'}`}>{d.database.state}</span></div><p className="small muted">{d.database.latencyMs} ms</p></div>

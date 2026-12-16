@@ -117,6 +117,6 @@ describe('≤640px rules', () => {
   });
 
   it('gives an open conversation a full-height mobile layout', () => {
-    expect(block).toContain('.chat-layout.has-active { height: calc(100dvh - 144px); }');
+    expect(block).toContain('.chat-layout.has-active { height: calc(100dvh - 66px); }');
   });
 });

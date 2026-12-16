@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSession } from '../api.jsx';
-import { Alert, Field, InlineError } from '../components.jsx';
+import { Alert, Field, InlineError, PasswordInput } from '../components.jsx';
 import { useT } from '../i18n.jsx';
 import LanguageSwitcher from '../LanguageSwitcher.jsx';
 
@@ -10,7 +10,6 @@ export default function Auth() {
   const [tab, setTab] = useState('login');
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [show, setShow] = useState(false);
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState({
     firstName: '', lastName: '', username: '', password: '', confirmPassword: '', appearance: 'light', enrollmentCode: '',
@@ -62,11 +61,8 @@ export default function Auth() {
             <LanguageSwitcher />
           </div>
           <h1 style={{ fontSize: '1.7rem' }}>{tab === 'login' ? t('auth.signInTitle') : t('auth.signupTitle')}</h1>
-          <p className="muted small" style={{ marginTop: 6, marginBottom: 18 }}>
-            {tab === 'login' ? t('auth.signInHint') : t('auth.signupHint')}
-          </p>
 
-          <div className="auth-tabs" role="tablist">
+          <div className="auth-tabs" role="tablist" style={{ marginTop: 18 }}>
             <button role="tab" aria-selected={tab === 'login'} onClick={() => { setTab('login'); setErr(null); }}>{t('auth.signIn')}</button>
             <button role="tab" aria-selected={tab === 'signup'} onClick={() => { setTab('signup'); setErr(null); }}>{t('auth.signUp')}</button>
           </div>
@@ -85,14 +81,11 @@ export default function Auth() {
               <input id="username" className="input" required value={form.username} onChange={set('username')} autoComplete="username" autoCapitalize="none" spellCheck="false" />
             </Field>
             <Field label={t('auth.password')} id="password" hint={tab === 'signup' ? t('auth.passwordHint') : undefined}>
-              <div style={{ position: 'relative' }}>
-                <input id="password" className="input" type={show ? 'text' : 'password'} required value={form.password} onChange={set('password')} autoComplete={tab === 'login' ? 'current-password' : 'new-password'} style={{ paddingRight: 72 }} />
-                <button type="button" className="btn btn-sm btn-ghost" style={{ position: 'absolute', right: 4, top: 4 }} onClick={() => setShow((v) => !v)} aria-label={show ? t('auth.hide') : t('auth.show')}>{show ? t('auth.hide') : t('auth.show')}</button>
-              </div>
+              <PasswordInput id="password" required value={form.password} onChange={set('password')} autoComplete={tab === 'login' ? 'current-password' : 'new-password'} />
             </Field>
             {tab === 'signup' && (
               <>
-                <Field label={t('auth.confirmPassword')} id="confirmPassword"><input id="confirmPassword" className="input" type="password" required value={form.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>
+                <Field label={t('auth.confirmPassword')} id="confirmPassword"><PasswordInput id="confirmPassword" required value={form.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" /></Field>
                 <Field label={t('auth.centre')} id="enrollmentCode" hint={t('auth.centreHint')}>
                   {/* No datalist: codes are per-centre secrets the public
                       tenant directory must not suggest (it only has slugs). */}

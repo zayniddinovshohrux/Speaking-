@@ -201,7 +201,7 @@ export function AdminAccounts() {
 
   return (
     <div className="stack">
-      <div><h1>{t('accounts.title')}</h1><p className="muted small">{t('accounts.subtitle')}</p></div>
+      <h1>{t('accounts.title')}</h1>
       <InlineError error={err} />
       <div className="grid cols-2">
         <div className="card pad">
@@ -279,7 +279,7 @@ export function AdminGroups() {
   };
   return (
     <div className="stack">
-      <div><h1>{t('nav.groups')}</h1><p className="muted small">{t('admin.groupsSubtitle')}</p></div>
+      <h1>{t('nav.groups')}</h1>
       <InlineError error={err} />
       <div className="grid cols-2">
         <div className="card pad">
@@ -483,7 +483,7 @@ export function AdminBranding() {
   const t = useT();
   return (
     <div className="stack" style={{ maxWidth: 720 }}>
-      <div><h1>{t('nav.branding')}</h1><p className="muted small">{t('admin.brandingSubtitle')}</p></div>
+      <h1>{t('nav.branding')}</h1>
       <BrandingSection />
     </div>
   );

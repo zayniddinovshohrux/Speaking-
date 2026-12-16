@@ -625,8 +625,7 @@ export default function Speaking() {
     <div className="stack">
       <div>
         <h1>{t('speaking.title')}</h1>
-        <p className="muted small">{t('speaking.subtitle')}</p>
-      </div>
+              </div>
       <InlineError error={err} />
 
       {!window.isSecureContext && (

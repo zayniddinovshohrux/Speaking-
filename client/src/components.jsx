@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { X, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
+import { X, CheckCircle2, AlertTriangle, Info, Eye, EyeOff } from 'lucide-react';
 import { useT } from './i18n.jsx';
 
 const ToastCtx = createContext(() => {});
@@ -69,6 +69,21 @@ export function Field({ label, hint, error, children, id }) {
       {children}
       {hint && !error && <span className="hint">{hint}</span>}
       {error && <span className="fielderr">{error}</span>}
+    </div>
+  );
+}
+
+/** Password field with a borderless eye toggle that shares the input's own
+ *  background (no chip/button chrome of its own). */
+export function PasswordInput({ id, value, onChange, autoComplete, required, placeholder, ariaLabel }) {
+  const t = useT();
+  const [show, setShow] = useState(false);
+  return (
+    <div className="pw-wrap">
+      <input id={id} className="input pw-input" type={show ? 'text' : 'password'} value={value} onChange={onChange} autoComplete={autoComplete} required={required} placeholder={placeholder} aria-label={ariaLabel} />
+      <button type="button" className="pw-toggle" onClick={() => setShow((v) => !v)} aria-label={show ? t('auth.hide') : t('auth.show')} aria-pressed={show}>
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
     </div>
   );
 }

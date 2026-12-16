@@ -10,8 +10,8 @@ const CLOSE_ANIMATION_MS = 160;
 
 /**
  * Floating bottom dock for small screens (≤960px; see styles.css). Exactly
- * five slots: the role's four primary destinations (icon + short label) plus
- * the More button. Rendered on desktop too but `display: none` there — the
+ * five slots: the role's four primary destinations, icon-only, plus the
+ * More button. Rendered on desktop too but `display: none` there — the
  * desktop sidebar stays the navigation at that size.
  */
 function MobileDock({ nav, role, teaches, onSignOut, hidden = false }) {
@@ -97,8 +97,7 @@ function MobileDock({ nav, role, teaches, onSignOut, hidden = false }) {
               // prefix-based `active` class on top of ours.
               className={() => `dock-item${active ? ' active' : ''}`}
             >
-              <Icon size={21} strokeWidth={active ? 2.2 : 1.9} aria-hidden="true" />
-              <span className="dock-label">{t(label)}</span>
+              <Icon size={22} strokeWidth={active ? 2.2 : 1.9} aria-hidden="true" />
             </NavLink>
           );
         })}
@@ -111,8 +110,7 @@ function MobileDock({ nav, role, teaches, onSignOut, hidden = false }) {
           aria-haspopup="menu"
           onClick={toggle}
         >
-          <Menu size={21} strokeWidth={open ? 2.4 : 1.9} aria-hidden="true" />
-          <span className="dock-label">{t('nav.more')}</span>
+          <Menu size={22} strokeWidth={open ? 2.4 : 1.9} aria-hidden="true" />
         </button>
       </nav>
     </div>

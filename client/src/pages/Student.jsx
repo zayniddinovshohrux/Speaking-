@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Mic, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useSession, api, fmtDate, fmtDateTime, fmtDuration, nameOf } from '../api.jsx';
-import { Alert, Empty, InlineError, Loading, Spark, StatusPill, Transcript, useToast } from '../components.jsx';
+import { Alert, Empty, InlineError, Loading, PasswordInput, Spark, StatusPill, Transcript, useToast } from '../components.jsx';
 import { useT, useLanguage, setLanguage, LANGUAGES } from '../i18n.jsx';
 import { BrandingSection } from './Admin.jsx';
 
@@ -107,15 +107,15 @@ export function History() {
         <div className="card"><Empty title={t('history.empty')}>{t('history.emptyHint')}</Empty></div>
       ) : (
         <div className="card" style={{ overflowX: 'auto' }}>
-          <table className="table">
+          <table className="table responsive-table">
             <thead><tr><th>{t('history.speaking')}</th><th>{t('history.sent')}</th><th>{t('teacher.status')}</th><th>{t('history.issues')}</th><th /></tr></thead>
             <tbody>
               {rows.items.map((s) => (
                 <tr key={s.id}>
-                  <td><strong>{s.title}</strong><div className="tiny muted">{s.transcriptPreview}…</div></td>
-                  <td className="small">{fmtDate(s.submittedAt)}</td>
-                  <td><StatusPill status={s.status} /></td>
-                  <td className="small">{s.grammarErrorCount} {t('history.automatedShort')}{s.teacherFindingCount ? ` · ${s.teacherFindingCount} ${t('history.teacherShort')}` : ''}</td>
+                  <td><strong>{s.title}</strong></td>
+                  <td className="small" data-label={t('history.sent')}>{fmtDate(s.submittedAt)}</td>
+                  <td data-label={t('teacher.status')}><StatusPill status={s.status} /></td>
+                  <td className="small" data-label={t('history.issues')}>{s.grammarErrorCount} {t('history.automatedShort')}{s.teacherFindingCount ? ` · ${s.teacherFindingCount} ${t('history.teacherShort')}` : ''}</td>
                   <td><Link className="btn btn-sm btn-ghost" to={`/history/${s.id}`}>{t('history.open')}</Link></td>
                 </tr>
               ))}
@@ -427,10 +427,10 @@ export function Settings() {
           <div className="card settings-card">
             <form className="settings-form" onSubmit={changePassword} style={{ paddingBottom: 16 }}>
               <InlineError error={pwErr} />
-              <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.currentPassword')}</span><input className="input" type="password" required value={pw.currentPassword} onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))} autoComplete="current-password" /></label>
+              <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.currentPassword')}</span><PasswordInput required value={pw.currentPassword} onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))} autoComplete="current-password" /></label>
               <div className="grid cols-2" style={{ gap: 12 }}>
-                <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.newPassword')}</span><input className="input" type="password" required value={pw.newPassword} onChange={(e) => setPw((p) => ({ ...p, newPassword: e.target.value }))} autoComplete="new-password" /></label>
-                <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.confirmNew')}</span><input className="input" type="password" required value={pw.confirmPassword} onChange={(e) => setPw((p) => ({ ...p, confirmPassword: e.target.value }))} autoComplete="new-password" /></label>
+                <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.newPassword')}</span><PasswordInput required value={pw.newPassword} onChange={(e) => setPw((p) => ({ ...p, newPassword: e.target.value }))} autoComplete="new-password" /></label>
+                <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.confirmNew')}</span><PasswordInput required value={pw.confirmPassword} onChange={(e) => setPw((p) => ({ ...p, confirmPassword: e.target.value }))} autoComplete="new-password" /></label>
               </div>
               <div><button className="btn btn-primary" type="submit" style={{ minHeight: 44, minWidth: 180 }}>{t('settings.changePassword')}</button></div>
             </form>
