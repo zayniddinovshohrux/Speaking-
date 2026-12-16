@@ -26,11 +26,17 @@ const userSchema = new Schema(
     accountStatus: { type: String, enum: ACCOUNT_STATUS, default: 'active', index: true },
     mustChangePassword: { type: Boolean, default: false },
     appearance: { type: String, enum: ['light', 'dark', 'system'], default: 'light' },
+    // Desktop sidebar: 'default' = always expanded, 'minimal' = icon rail
+    // that expands on hover/focus.
+    sidebarMode: { type: String, enum: ['default', 'minimal'], default: 'minimal' },
     preferences: {
       grammarDetection: { type: Boolean, default: true },
       motivationalQuotes: { type: Boolean, default: true },
       notifyNewMessages: { type: Boolean, default: true },
       notifyGrades: { type: Boolean, default: true },
+      // Master mute: when true no new notifications are created or pushed.
+      // Existing notification documents are left untouched.
+      notificationsMuted: { type: Boolean, default: false },
     },
     studentProfile: {
       level: { type: String, default: 'A2' },
@@ -76,6 +82,7 @@ export function publicUser(user) {
     accountStatus: u.accountStatus,
     mustChangePassword: u.mustChangePassword,
     appearance: u.appearance,
+    sidebarMode: u.sidebarMode || 'minimal',
     preferences: u.preferences,
     studentProfile: u.studentProfile,
     teacherProfile: u.teacherProfile,

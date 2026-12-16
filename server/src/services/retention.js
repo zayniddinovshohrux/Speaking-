@@ -1,4 +1,5 @@
 import { SpeakingSubmission } from '../models/SpeakingSubmission.js';
+import { ChatMessage } from '../models/Review.js';
 import { storage } from './storage.js';
 import { logger } from '../lib/logger.js';
 
@@ -21,6 +22,24 @@ export async function runRetentionCleanup() {
       removed += 1;
     } catch (err) {
       logger.warn({ err, id: submission._id }, 'retention_delete_failed');
+    }
+  }
+  // Chat voice notes follow the same retention window. The message row is
+  // kept (clients show it as unavailable) but the audio bytes are removed.
+  const dueChat = await ChatMessage.find({
+    audioKey: { $ne: null },
+    audioRetentionUntil: { $lte: new Date(), $ne: null },
+  })
+    .select('_id audioKey')
+    .limit(200);
+  for (const message of dueChat) {
+    try {
+      await storage.remove(message.audioKey);
+      message.audioKey = null;
+      await message.save();
+      removed += 1;
+    } catch (err) {
+      logger.warn({ err, id: message._id }, 'chat_retention_delete_failed');
     }
   }
   return removed;

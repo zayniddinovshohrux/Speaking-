@@ -12,6 +12,7 @@ import { teacherStudentIds, canTeacherAccessStudent, resolvePrimaryTeacher } fro
 import { notifyUser } from '../services/notify.js';
 import { audit } from '../lib/audit.js';
 import { rateLimit } from '../middleware/rateLimit.js';
+import { normalizedScoreExpr } from '../lib/grading.js';
 
 const router = Router();
 router.use(authenticate);
@@ -35,6 +36,10 @@ router.patch(
     for (const key of allowed) {
       if (typeof req.body?.[key] === 'string' && req.body[key].trim()) req.user[key] = req.body[key].trim().slice(0, 60);
     }
+    if (req.body?.sidebarMode !== undefined) {
+      if (!['default', 'minimal'].includes(req.body.sidebarMode)) throw badRequest("Sidebar mode must be 'default' or 'minimal'.", { sidebarMode: 'Choose Default or Minimal.' });
+      req.user.sidebarMode = req.body.sidebarMode;
+    }
     if (req.body?.username && req.body.username !== req.user.username) {
       const next = String(req.body.username).trim();
       if (!/^[a-zA-Z0-9._-]{3,32}$/.test(next)) throw badRequest('Use 3–32 letters, numbers, dots, dashes, or underscores.', { username: 'Invalid username.' });
@@ -47,7 +52,7 @@ router.patch(
       req.user.usernameLower = next.toLowerCase();
     }
     if (req.body?.preferences && typeof req.body.preferences === 'object') {
-      for (const key of ['grammarDetection', 'motivationalQuotes', 'notifyNewMessages', 'notifyGrades']) {
+      for (const key of ['grammarDetection', 'motivationalQuotes', 'notifyNewMessages', 'notifyGrades', 'notificationsMuted']) {
         if (typeof req.body.preferences[key] === 'boolean') req.user.preferences[key] = req.body.preferences[key];
       }
       req.user.markModified('preferences');
@@ -171,7 +176,7 @@ router.get(
         .limit(20)
         .lean(),
       Grade.find({ tenantId: req.tenantId, studentId: student._id }).sort({ gradedAt: -1 }).limit(20).lean(),
-      Grade.aggregate([{ $match: { tenantId: req.tenantId, studentId: student._id } }, { $group: { _id: null, avg: { $avg: '$score' }, n: { $sum: 1 } } }]),
+      Grade.aggregate([{ $match: { tenantId: req.tenantId, studentId: student._id } }, { $group: { _id: null, avg: { $avg: normalizedScoreExpr() }, n: { $sum: 1 } } }]),
       student.studentProfile?.primaryTeacherId ? User.findById(student.studentProfile.primaryTeacherId).select('firstName lastName') : null,
     ]);
     res.json({

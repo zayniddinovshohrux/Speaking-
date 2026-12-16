@@ -1,32 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Mic, ArrowRight, Quote as QuoteIcon } from 'lucide-react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Mic, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useSession, api, fmtDate, fmtDateTime, fmtDuration, nameOf } from '../api.jsx';
 import { Alert, Empty, InlineError, Loading, Spark, StatusPill, Transcript, useToast } from '../components.jsx';
 import { useT, useLanguage, setLanguage, LANGUAGES } from '../i18n.jsx';
+import { BrandingSection } from './Admin.jsx';
 
 export function Home() {
   const { session } = useSession();
   const { user, tenant, limits } = session;
   const t = useT();
   const [summary, setSummary] = useState(null);
-  const [quotes, setQuotes] = useState([]);
-  const [qi, setQi] = useState(0);
   const [err, setErr] = useState(null);
-  const showQuotes = user.preferences?.motivationalQuotes !== false && tenant?.branding;
 
   useEffect(() => {
     api('/speaking/summary').then(setSummary).catch(setErr);
-    api('/quotes').then((d) => setQuotes(d.items)).catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (!showQuotes || quotes.length < 2) return undefined;
-    const timer = setInterval(() => setQi((v) => (v + 1) % quotes.length), 10000);
-    return () => clearInterval(timer);
-  }, [showQuotes, quotes.length]);
-
-  const q = quotes[qi];
   return (
     <div className="stack">
       <InlineError error={err} />
@@ -34,7 +23,7 @@ export function Home() {
         <span className="hero-badge">{tenant?.name}</span>
         <h1 style={{ marginTop: 14 }}>{t('home.welcome', { name: nameOf(user) })}</h1>
         <p className="muted" style={{ marginTop: 8, maxWidth: 560 }}>
-          {tenant?.branding?.welcomeMessage || 'Your practice room is ready.'}
+          {tenant?.branding?.welcomeMessage || t('home.readyFallback')}
         </p>
         <div className="row" style={{ marginTop: 20, gap: 10 }}>
           <Link to="/speaking" className="btn btn-accent"><Mic size={16} /> {t('home.start')}</Link>
@@ -62,7 +51,7 @@ export function Home() {
             <div className="eyebrow">{t('home.progress')}</div>
             {summary.trend?.length >= 2 ? (
               <>
-                <div style={{ marginTop: 10 }}><Spark data={summary.trend} max={limits?.gradingScaleMax || 10} /></div>
+                <div style={{ marginTop: 10 }}><Spark data={summary.trend} max={limits?.gradingScaleMax || 9} /></div>
                 <p className="small muted" style={{ marginTop: 8 }}>
                   {summary.trendDirection === 'up' ? t('home.trendUp') : summary.trendDirection === 'down' ? t('home.trendDown') : t('home.trendSteady')}
                 </p>
@@ -72,8 +61,7 @@ export function Home() {
         </div>
       )}
 
-      <div className="grid cols-2">
-        <div className="card pad">
+      <div className="card pad">
           <div className="row between" style={{ marginBottom: 12 }}>
             <h2>{t('home.recent')}</h2>
             <Link to="/history" className="small">{t('home.viewAll')}</Link>
@@ -93,22 +81,6 @@ export function Home() {
               ))}
             </div>
           )}
-        </div>
-
-        <div className="card pad" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <div className="eyebrow row" style={{ gap: 6 }}><QuoteIcon size={13} /> {t('quotes.eyebrow')}</div>
-          {showQuotes && q ? (
-            <blockquote className="quote" style={{ margin: '14px 0 0' }}>
-              “{q.text}”
-              <cite>{q.author} · {q.source}</cite>
-            </blockquote>
-          ) : (
-            <p className="quote" style={{ marginTop: 14 }}>{t('quotes.fallback')}</p>
-          )}
-          <p className="tiny muted" style={{ marginTop: 14 }}>
-            {showQuotes ? t('quotes.source') : t('quotes.off')}
-          </p>
-        </div>
       </div>
     </div>
   );
@@ -128,7 +100,7 @@ export function History() {
   return (
     <div className="stack">
       <div className="row between">
-        <div><h1>{t('history.title')}</h1><p className="muted small">{t('history.subtitle')}</p></div>
+        <h1>{t('history.title')}</h1>
       </div>
       <InlineError error={err} />
       {!rows ? <Loading /> : rows.items.length === 0 ? (
@@ -185,14 +157,14 @@ export function HistoryDetail() {
   if (err) return <InlineError error={err} />;
   if (!data) return <Loading />;
   const findings = onlyTeacher ? data.findings.filter((f) => f.source === 'teacher') : data.findings;
-  const max = data.grade?.scaleMax || session.limits?.gradingScaleMax || 10;
+  const max = data.grade?.scaleMax || session.limits?.gradingScaleMax || 9;
   const min = data.grade?.scaleMin ?? 0;
 
   return (
     <div className="stack">
       <div className="row between">
         <div>
-          <Link to="/history" className="small">← {t('history.title')}</Link>
+          <Link to="/history" className="small row" style={{ gap: 6 }}><ArrowLeft size={14} />{t('history.title')}</Link>
           <h1 style={{ marginTop: 6 }}>{data.title}</h1>
           <p className="muted small">
             {t('history.sentAt', { date: fmtDateTime(data.submittedAt) })} · {data.durationMs ? fmtDuration(data.durationMs) : t('history.typed')}
@@ -259,9 +231,12 @@ export function Settings() {
   const [form, setForm] = useState({ firstName: user.firstName, lastName: user.lastName, username: user.username });
   const [prefs, setPrefs] = useState(user.preferences);
   const [appearance, setAppearance] = useState(user.appearance);
+  const [sidebarMode, setSidebarMode] = useState(user.sidebarMode === 'default' ? 'default' : 'minimal');
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [err, setErr] = useState(null);
   const [pwErr, setPwErr] = useState(null);
+  const [searchParams] = useSearchParams();
+  const canBrand = user.role === 'center_admin';
 
   const saveProfile = async (e) => {
     e.preventDefault(); setErr(null);
@@ -271,7 +246,9 @@ export function Settings() {
     } catch (e2) { setErr(e2); }
   };
   const togglePref = async (key) => {
-    const next = { ...prefs, [key]: !prefs[key] };
+    // Most preferences default ON when unset; the master mute defaults OFF.
+    const current = key === 'notificationsMuted' ? prefs[key] === true : prefs[key] !== false;
+    const next = { ...prefs, [key]: !current };
     setPrefs(next);
     try {
       const updated = await api('/users/me', { method: 'PATCH', body: { preferences: { [key]: next[key] } } });
@@ -286,6 +263,17 @@ export function Settings() {
     const updated = await api('/users/me', { method: 'PATCH', body: { appearance: value } }).catch(() => null);
     if (updated) patchSession({ user: updated });
   };
+  const changeSidebarMode = async (value) => {
+    const previous = sidebarMode;
+    setSidebarMode(value);
+    try {
+      const updated = await api('/users/me', { method: 'PATCH', body: { sidebarMode: value } });
+      patchSession({ user: updated });
+    } catch (e) {
+      setSidebarMode(previous);
+      setErr(e);
+    }
+  };
   const changePassword = async (e) => {
     e.preventDefault(); setPwErr(null);
     try {
@@ -297,93 +285,172 @@ export function Settings() {
   const footerUrl = tenant?.footer?.url;
   const footerLabel = tenant?.footer?.label || tenant?.name;
 
+  const muted = prefs?.notificationsMuted === true;
+
+  // The retired Branding page deep-links here; land the user on that section.
+  useEffect(() => {
+    if (searchParams.get('section') === 'branding') {
+      document.getElementById('settings-branding')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div className="stack" style={{ maxWidth: 760 }}>
-      <div><h1>{t('settings.title')}</h1><p className="muted small">{t('settings.subtitle')}</p></div>
-
-      <section className="card pad">
-        <h2 style={{ marginBottom: 12 }}>{t('settings.profile')}</h2>
-        <InlineError error={err} />
-        <form className="stack" onSubmit={saveProfile} style={{ gap: 12, marginTop: 10 }}>
-          <div className="grid cols-2" style={{ gap: 10 }}>
-            <label className="field"><span style={{ fontSize: '.8rem', fontWeight: 600 }}>{t('settings.firstName')}</span><input className="input" value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))} /></label>
-            <label className="field"><span style={{ fontSize: '.8rem', fontWeight: 600 }}>{t('settings.lastName')}</span><input className="input" value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} /></label>
-          </div>
-          <label className="field"><span style={{ fontSize: '.8rem', fontWeight: 600 }}>{t('settings.username')}</span><input className="input" value={form.username} onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))} /><span className="hint">{t('settings.usernameHint')}</span></label>
-          <div><button className="btn btn-primary" type="submit">{t('settings.saveProfile')}</button></div>
-        </form>
-      </section>
-
-      <section className="card pad">
-        <h2>{t('settings.appearance')}</h2>
-        <p className="muted small">{t('settings.appearanceBoth')}</p>
-        <div className="row" style={{ marginTop: 12, gap: 8 }}>
-          {['light', 'dark', 'system'].map((v) => (
-            <button key={v} className={`btn ${appearance === v ? 'btn-primary' : 'btn-ghost'}`} onClick={() => changeAppearance(v)} aria-pressed={appearance === v}>
-              {v === 'light' ? t('auth.light') : v === 'dark' ? t('auth.dark') : t('auth.system')}
-            </button>
-          ))}
+    <div className="stack settings-page" style={{ gap: 28 }}>
+      <section aria-labelledby="settings-profile-h">
+        <div className="settings-group-head">
+          <h2 id="settings-profile-h">{t('settings.profile')}</h2>
+        </div>
+        <div className="card settings-card">
+          <InlineError error={err} />
+          <form className="settings-form" onSubmit={saveProfile}>
+            <div className="grid cols-2" style={{ gap: 12 }}>
+              <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.firstName')}</span><input className="input" value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))} /></label>
+              <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.lastName')}</span><input className="input" value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} /></label>
+            </div>
+            <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.username')}</span><input className="input" value={form.username} onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))} /><span className="hint">{t('settings.usernameHint')}</span></label>
+            <div><button className="btn btn-primary" type="submit" style={{ minHeight: 44, minWidth: 180 }}>{t('settings.saveProfile')}</button></div>
+          </form>
         </div>
       </section>
 
-      <section className="card pad">
-        <h2>{t('settings.language')}</h2>
-        <p className="muted small">{t('settings.languageHint')}</p>
-        <div className="row" style={{ marginTop: 12, gap: 8 }}>
-          {LANGUAGES.map((l) => (
-            <button
-              key={l.code}
-              className={`btn ${lang === l.code ? 'btn-primary' : 'btn-ghost'}`}
-              onClick={() => setLanguage(l.code)}
-              aria-pressed={lang === l.code}
-            >
-              {l.label}
-            </button>
-          ))}
+      <section aria-labelledby="settings-preferences-h">
+        <div className="settings-group-head">
+          <h2 id="settings-preferences-h">{t('settings.preferences')}</h2>
+        </div>
+        <div className="card settings-card">
+          <div className="settings-sub">
+            <h3 className="settings-sub-title">{t('settings.whilePractise')}</h3>
+            <div className="srow">
+              <div className="srow-text">
+                <div className="srow-title">{t('settings.grammarToggle')}</div>
+                <p className="srow-desc">{t('settings.grammarToggleHint')}</p>
+              </div>
+              <div className="srow-control">
+                <button className="switch" role="switch" aria-checked={prefs.grammarDetection !== false} aria-label={t('settings.grammarToggle')} onClick={() => togglePref('grammarDetection')} />
+              </div>
+            </div>
+          </div>
+
+          <div className="settings-sub">
+            <h3 className="settings-sub-title">{t('settings.appearance')}</h3>
+            <p className="settings-sub-desc">{t('settings.appearanceBoth')}</p>
+            <div className="seg-row" role="group" aria-label={t('settings.appearance')}>
+              {['light', 'dark', 'system'].map((v) => (
+                <button key={v} className={`btn seg-btn ${appearance === v ? 'btn-primary' : 'btn-ghost'}`} onClick={() => changeAppearance(v)} aria-pressed={appearance === v}>
+                  {v === 'light' ? t('auth.light') : v === 'dark' ? t('auth.dark') : t('auth.system')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-sub">
+            <h3 className="settings-sub-title">{t('settings.sidebarCustom')}</h3>
+            <p className="settings-sub-desc">{t('settings.sidebarCustomDesc')}</p>
+            <div className="seg-row" role="group" aria-label={t('settings.sidebarCustom')}>
+              {[['default', t('settings.sidebarDefault')], ['minimal', t('settings.sidebarMinimal')]].map(([v, label]) => (
+                <button key={v} className={`btn seg-btn ${sidebarMode === v ? 'btn-primary' : 'btn-ghost'}`} onClick={() => changeSidebarMode(v)} aria-pressed={sidebarMode === v}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-sub">
+            <h3 className="settings-sub-title">{t('settings.language')}</h3>
+            <p className="settings-sub-desc">{t('settings.languageHint')}</p>
+            <div className="seg-row" role="group" aria-label={t('settings.language')}>
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l.code}
+                  className={`btn seg-btn ${lang === l.code ? 'btn-primary' : 'btn-ghost'}`}
+                  onClick={() => setLanguage(l.code)}
+                  aria-pressed={lang === l.code}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="card pad">
-        <h2>{t('settings.whilePractise')}</h2>
-        <div style={{ marginTop: 8 }}>
-          <div className="toggle">
-            <div><strong className="small">{t('settings.grammarToggle')}</strong><p className="tiny muted">{t('settings.grammarToggleHint')}</p></div>
-            <button className="switch" role="switch" aria-checked={prefs.grammarDetection} aria-label={t('settings.grammarToggle')} onClick={() => togglePref('grammarDetection')} />
+      <section aria-labelledby="settings-notifications-h">
+        <div className="settings-group-head">
+          <h2 id="settings-notifications-h">{t('settings.notifications')}</h2>
+        </div>
+        <div className="card settings-card">
+          <div className="srow">
+            <div className="srow-text">
+              <div className="srow-title srow-title-strong">{t('settings.muteAll')}</div>
+              <p className="srow-desc">{t('settings.muteAllHint')}</p>
+            </div>
+            <div className="srow-control">
+              <button className="switch" role="switch" aria-checked={muted} aria-label={t('settings.muteAll')} onClick={() => togglePref('notificationsMuted')} />
+            </div>
           </div>
-          <div className="toggle">
-            <div><strong className="small">{t('settings.quotesToggle')}</strong><p className="tiny muted">{t('settings.quotesToggleHint')}</p></div>
-            <button className="switch" role="switch" aria-checked={prefs.motivationalQuotes} aria-label={t('settings.quotesToggle')} onClick={() => togglePref('motivationalQuotes')} />
+          <div className={`srow${muted ? ' is-muted' : ''}`} aria-disabled={muted || undefined}>
+            <div className="srow-text">
+              <div className="srow-title">{t('settings.messagesToggle')}</div>
+              <p className="srow-desc">{t('settings.messagesToggleHint')}</p>
+            </div>
+            <div className="srow-control">
+              <button className="switch" role="switch" aria-checked={prefs.notifyNewMessages !== false} aria-label={t('settings.messagesToggle')} disabled={muted} onClick={() => togglePref('notifyNewMessages')} />
+            </div>
           </div>
-          <div className="toggle">
-            <div><strong className="small">{t('settings.messagesToggle')}</strong><p className="tiny muted">{t('settings.messagesToggleHint')}</p></div>
-            <button className="switch" role="switch" aria-checked={prefs.notifyNewMessages} aria-label={t('settings.messagesToggle')} onClick={() => togglePref('notifyNewMessages')} />
+          <div className={`srow${muted ? ' is-muted' : ''}`} aria-disabled={muted || undefined}>
+            <div className="srow-text">
+              <div className="srow-title">{t('settings.gradesToggle')}</div>
+              <p className="srow-desc">{t('settings.gradesToggleHint')}</p>
+            </div>
+            <div className="srow-control">
+              <button className="switch" role="switch" aria-checked={prefs.notifyGrades !== false} aria-label={t('settings.gradesToggle')} disabled={muted} onClick={() => togglePref('notifyGrades')} />
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="card pad">
-        <h2>{t('settings.password')}</h2>
-        <div style={{ marginTop: 10 }}><InlineError error={pwErr} /></div>
-        <form className="stack" onSubmit={changePassword} style={{ gap: 10, marginTop: 10 }}>
-          <input className="input" type="password" placeholder={t('settings.currentPassword')} aria-label={t('settings.currentPassword')} required value={pw.currentPassword} onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))} autoComplete="current-password" />
-          <div className="grid cols-2" style={{ gap: 10 }}>
-            <input className="input" type="password" placeholder={t('settings.newPassword')} aria-label={t('settings.newPassword')} required value={pw.newPassword} onChange={(e) => setPw((p) => ({ ...p, newPassword: e.target.value }))} autoComplete="new-password" />
-            <input className="input" type="password" placeholder={t('settings.confirmNew')} aria-label={t('settings.confirmNew')} required value={pw.confirmPassword} onChange={(e) => setPw((p) => ({ ...p, confirmPassword: e.target.value }))} autoComplete="new-password" />
+      {canBrand && (
+        <section id="settings-branding" style={{ scrollMarginTop: 76 }} aria-labelledby="settings-branding-h">
+          <div className="settings-group-head">
+            <h2 id="settings-branding-h">{t('settings.cat.branding')}</h2>
           </div>
-          <div><button className="btn btn-ghost" type="submit">{t('settings.changePassword')}</button></div>
-        </form>
-      </section>
+          <BrandingSection />
+        </section>
+      )}
 
-      <section className="card pad">
-        <h2>{t('settings.account')}</h2>
-        <div className="row" style={{ marginTop: 10, gap: 8 }}>
-          <button className="btn btn-ghost" onClick={async () => { await logout(); }}>{t('settings.logOut')}</button>
-          <button className="btn btn-ghost" onClick={async () => { await logout(); }}>{t('settings.switchAccount')}</button>
+      <section aria-labelledby="settings-security-h">
+        <div className="settings-group-head">
+          <h2 id="settings-security-h">{t('settings.cat.security')}</h2>
         </div>
-        <p className="tiny muted" style={{ marginTop: 8 }}>{t('settings.switchHint')}</p>
+        <div className="stack" style={{ gap: 14 }}>
+          <div className="card settings-card">
+            <form className="settings-form" onSubmit={changePassword} style={{ paddingBottom: 16 }}>
+              <InlineError error={pwErr} />
+              <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.currentPassword')}</span><input className="input" type="password" required value={pw.currentPassword} onChange={(e) => setPw((p) => ({ ...p, currentPassword: e.target.value }))} autoComplete="current-password" /></label>
+              <div className="grid cols-2" style={{ gap: 12 }}>
+                <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.newPassword')}</span><input className="input" type="password" required value={pw.newPassword} onChange={(e) => setPw((p) => ({ ...p, newPassword: e.target.value }))} autoComplete="new-password" /></label>
+                <label className="field"><span style={{ fontSize: '.88rem', fontWeight: 600 }}>{t('settings.confirmNew')}</span><input className="input" type="password" required value={pw.confirmPassword} onChange={(e) => setPw((p) => ({ ...p, confirmPassword: e.target.value }))} autoComplete="new-password" /></label>
+              </div>
+              <div><button className="btn btn-primary" type="submit" style={{ minHeight: 44, minWidth: 180 }}>{t('settings.changePassword')}</button></div>
+            </form>
+          </div>
+
+          <div className="settings-danger">
+            <div className="srow" style={{ borderTop: 0, padding: 0 }}>
+              <div className="srow-text">
+                <div className="srow-title">{t('settings.account')}</div>
+                <p className="srow-desc">{t('settings.switchHint')}</p>
+              </div>
+              <div className="srow-control">
+                <button className="btn btn-danger" style={{ minHeight: 44 }} onClick={async () => { await logout(); }}>{t('settings.logOut')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <footer style={{ padding: '8px 2px 24px', fontSize: '.78rem', color: 'var(--muted)' }}>
+      <footer style={{ padding: '4px 2px 24px', fontSize: '.85rem', color: 'var(--muted)', lineHeight: 1.6 }}>
         {t('settings.footerPowered')} <a href="https://thexstudio.web.app" target="_blank" rel="noreferrer">XStudio</a>
         {footerLabel && <> {t('settings.footerAnd')}{' '}{footerUrl ? <a href={footerUrl} target="_blank" rel="noreferrer">{footerLabel}</a> : <span>{footerLabel}</span>}</>}
         {tenant && (

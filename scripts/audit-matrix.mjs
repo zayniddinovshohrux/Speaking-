@@ -147,7 +147,7 @@ function expect(label, res, allowed, { jsonWhenJson = true } = {}) {
   // ---- grading validation matrix ----
   if (hSubId) {
     const scale = sess.admin?.limits || {};
-    const max = scale.gradingScaleMax ?? 10;
+    const max = scale.gradingScaleMax ?? 9;
     expect('grade above max', await call('teacher', 'POST', `/submissions/${hSubId}/grade`, { score: max + 1, feedback: 'x' }), 400);
     expect('grade negative', await call('teacher', 'POST', `/submissions/${hSubId}/grade`, { score: -1, feedback: 'x' }), 400);
     expect('grade NaN string', await call('teacher', 'POST', `/submissions/${hSubId}/grade`, { score: 'abc' }), 400);

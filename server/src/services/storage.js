@@ -57,6 +57,13 @@ export function audioKey(tenantId, submissionId, ext = 'webm') {
   return `${tenantId}/${submissionId}/${crypto.randomUUID()}.${safeExt}`;
 }
 
+/** Chat voice notes live under their own prefix, separate from assessed
+ *  speaking recordings, so retention/reporting never mixes the two. */
+export function chatAudioKey(tenantId, conversationId, ext = 'webm') {
+  const safeExt = ['webm', 'ogg', 'mp4', 'm4a', 'wav', 'mp3'].includes(ext) ? ext : 'webm';
+  return `${tenantId}/chat/${conversationId}/${crypto.randomUUID()}.${safeExt}`;
+}
+
 export async function storageStatus() {
   const ok = await storage.healthy();
   return {

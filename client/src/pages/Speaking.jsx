@@ -45,6 +45,9 @@ export default function Speaking() {
 
   const mediaRef = useRef(null);
   const chunksRef = useRef([]);
+  // The last finished take plus its upload state, so Send can guarantee
+  // the audio reaches the server before the transcript is submitted.
+  const pendingAudioRef = useRef(null);
   const recRef = useRef(null);
   const timerRef = useRef(null);
   const audioContextRef = useRef(null);
@@ -528,7 +531,10 @@ export default function Speaking() {
     // The saved transcript is exactly the displayed one: every finalized
     // segment plus any interim still pending when finalize timed out.
     const text = settleTranscript(transcriptStateRef.current);
-    const uploadPromise = uploadAudio(audioBlob, mimeExt(rec?.mimeType));
+    const pending = { blob: audioBlob, ext: mimeExt(rec?.mimeType), uploaded: false, promise: null };
+    pendingAudioRef.current = pending;
+    const uploadPromise = uploadAudio(audioBlob, pending.ext).then((ok) => { if (ok) pending.uploaded = true; return ok; });
+    pending.promise = uploadPromise;
     syncTranscriptDisplay();
     sttLog('recording stopped; final transcript settled', { chars: text.length, audioBytes: audioBlob?.size ?? 0 });
     await Promise.all([saveDraft(text), uploadPromise]);
@@ -559,12 +565,13 @@ export default function Speaking() {
   }
 
   async function uploadAudio(blob, ext) {
-    if (!draftId || !blob?.size) return;
+    if (!draftId || !blob?.size) return false;
     try {
       const fd = new FormData();
       fd.append('audio', blob, `speaking.${ext}`);
       await api(`/speaking/drafts/${draftId}/audio`, { method: 'POST', body: fd });
-    } catch (e) { setErr(e); }
+      return true;
+    } catch (e) { setErr(e); return false; }
   }
 
   async function analyze() {
@@ -585,6 +592,14 @@ export default function Speaking() {
 
   async function submit() {
     if (!draftId) { setErr(new Error(t('speaking.recordFirst'))); return; }
+    // Transcript and audio must travel together: if a recording was made,
+    // its upload has to land (or be retried successfully) before sending.
+    const pending = pendingAudioRef.current;
+    if (pending?.blob && !pending.uploaded) {
+      const ok = (await pending.promise?.catch(() => false)) || (await uploadAudio(pending.blob, pending.ext));
+      if (!ok) { setErr(new Error(t('speaking.audioUploadFailed'))); return; }
+      pending.uploaded = true;
+    }
     setBusy(true);
     try {
       const res = await api(`/speaking/drafts/${draftId}/submit`, { method: 'POST', body: { transcript } });
@@ -597,6 +612,7 @@ export default function Speaking() {
     stopEverything();
     try { if (draftId) await api(`/speaking/drafts/${draftId}`, { method: 'DELETE' }); } catch (e) { sttWarn('handled error', e?.message || e); }
     clientRef.current = newRef();
+    pendingAudioRef.current = null;
     transcriptStateRef.current = createTranscriptState();
     stoppingRef.current = false;
     setDraftId(null); setTranscript(''); setInterim(''); setFindings([]); setGrammar({ state: 'idle', message: '' }); setState('idle'); setSeconds(0); setConfirmDiscard(false);
@@ -746,7 +762,7 @@ export default function Speaking() {
             <button className="btn btn-ghost" onClick={() => setConfirmDiscard(true)} disabled={!draftId || busy}>{t('speaking.discard')}</button>
             <button className="btn btn-ghost" onClick={analyze} disabled={!draftId || !transcript.trim() || grammar.state === 'running'}><Sparkles size={15} /> {t('speaking.checkGrammar')}</button>
           </div>
-          <button className="btn btn-primary" onClick={submit} disabled={!transcript.trim() || busy || recording}>
+          <button className="btn btn-primary" onClick={submit} disabled={!transcript.trim() || busy || recording || state === 'transcribing' || state === 'preparing'}>
             <Send size={15} /> {busy ? t('common.sending') : t('speaking.toTeacher')}
           </button>
         </div>

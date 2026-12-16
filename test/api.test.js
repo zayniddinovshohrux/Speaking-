@@ -242,6 +242,18 @@ describe('role permissions', () => {
     expect(after.body.user.role).toBe('student');
   });
 
+  it('only accepts CEFR levels (A1–C2) when creating a student', async () => {
+    const ok = await supertest(app).post(`${API}/users`).set('Cookie', adminCookie).send({
+      firstName: 'Level', lastName: 'Test', username: 'leveltest', role: 'student', level: 'C1',
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.user.studentProfile.level).toBe('C1');
+    const bad = await supertest(app).post(`${API}/users`).set('Cookie', adminCookie).send({
+      firstName: 'Free', lastName: 'Text', username: 'freetext', role: 'student', level: 'advanced',
+    });
+    expect(bad.status).toBe(400);
+  });
+
   it('prevents a centre admin from creating a super admin', async () => {
     const res = await supertest(app).post(`${API}/users`).set('Cookie', adminCookie).send({
       firstName: 'Bad', lastName: 'Actor', username: 'badactor', role: 'super_admin',
@@ -423,6 +435,17 @@ describe('settings and preferences', () => {
     expect(session.body.user.appearance).toBe('dark');
   });
 
+  it('persists the sidebar mode preference and rejects unknown values', async () => {
+    const patched = await supertest(app).patch(`${API}/users/me`).set('Cookie', studentCookie).send({ sidebarMode: 'default' });
+    expect(patched.status).toBe(200);
+    expect(patched.body.sidebarMode).toBe('default');
+    const session = await supertest(app).get(`${API}/auth/session`).set('Cookie', studentCookie);
+    expect(session.body.user.sidebarMode).toBe('default');
+    const bad = await supertest(app).patch(`${API}/users/me`).set('Cookie', studentCookie).send({ sidebarMode: 'wide' });
+    expect(bad.status).toBe(400);
+    await supertest(app).patch(`${API}/users/me`).set('Cookie', studentCookie).send({ sidebarMode: 'minimal' });
+  });
+
   it('persists the grammar and quote toggles independently', async () => {
     await supertest(app).patch(`${API}/users/me`).set('Cookie', studentCookie).send({ preferences: { grammarDetection: false } });
     const session = await supertest(app).get(`${API}/auth/session`).set('Cookie', studentCookie);
@@ -527,5 +550,170 @@ describe('pagination hardening', () => {
     expect(res.status).toBe(200);
     expect(res.body.pagination.page).toBe(1);
     expect(res.body.pagination.limit).toBe(20);
+  });
+});
+
+describe('IELTS band scale and notification mute', () => {
+  let ctx, studentCookie, teacherCookie, adminCookie, submissionId;
+
+  async function submittedSpeaking() {
+    const draft = await supertest(app).post(`${API}/speaking/drafts`).set('Cookie', studentCookie).send({ clientRef: `ielts-${Date.now()}-${Math.random()}` });
+    expect(draft.status).toBe(201);
+    const submitted = await supertest(app).post(`${API}/speaking/drafts/${draft.body.id}/submit`).set('Cookie', studentCookie)
+      .send({ transcript: 'I practised speaking today and feel more confident.' });
+    expect([200, 201]).toContain(submitted.status);
+    return submitted.body.id;
+  }
+
+  beforeAll(async () => {
+    ctx = await seedBasics();
+    ({ cookie: studentCookie } = await login('hstudent'));
+    ({ cookie: teacherCookie } = await login('hteacher'));
+    ({ cookie: adminCookie } = await login('hadmin'));
+    submissionId = await submittedSpeaking();
+  });
+
+  it('advertises the fixed 0–9 IELTS scale in session limits', async () => {
+    const session = await supertest(app).get(`${API}/auth/session`).set('Cookie', studentCookie);
+    expect(session.body.limits.gradingScaleMin).toBe(0);
+    expect(session.body.limits.gradingScaleMax).toBe(9);
+  });
+
+  it('rejects scores above band 9 and off-step scores', async () => {
+    const tooHigh = await supertest(app).post(`${API}/submissions/${submissionId}/grade`).set('Cookie', teacherCookie).send({ score: 9.5 });
+    expect(tooHigh.status).toBe(400);
+    const offStep = await supertest(app).post(`${API}/submissions/${submissionId}/grade`).set('Cookie', teacherCookie).send({ score: 8.2 });
+    expect(offStep.status).toBe(400);
+  });
+
+  it('accepts a half-band score and stores scaleMax 9', async () => {
+    const res = await supertest(app).post(`${API}/submissions/${submissionId}/grade`).set('Cookie', teacherCookie).send({ score: 8.5, feedback: 'Strong.' });
+    expect(res.status).toBe(200);
+    expect(res.body.grade.score).toBe(8.5);
+    expect(res.body.grade.scaleMax).toBe(9);
+  });
+
+  it('normalises centre settings back to 0–9 on save', async () => {
+    const res = await supertest(app).patch(`${API}/settings`).set('Cookie', adminCookie).send({ settings: { gradingScaleMin: 0, gradingScaleMax: 100 } });
+    expect(res.status).toBe(200);
+    const { Tenant } = await import('../server/src/models/Tenant.js');
+    const tenant = await Tenant.findById(ctx.harvard._id);
+    expect(tenant.settings.gradingScaleMax).toBe(9);
+  });
+
+  it('persists the master notification mute without deleting existing notifications', async () => {
+    const before = await supertest(app).get(`${API}/users/notifications`).set('Cookie', studentCookie);
+    expect(before.body.items.length).toBeGreaterThan(0); // the grade notification above
+    const patched = await supertest(app).patch(`${API}/users/me`).set('Cookie', studentCookie).send({ preferences: { notificationsMuted: true } });
+    expect(patched.status).toBe(200);
+    expect(patched.body.preferences.notificationsMuted).toBe(true);
+
+    const second = await submittedSpeaking();
+    await supertest(app).post(`${API}/submissions/${second}/grade`).set('Cookie', teacherCookie).send({ score: 7, feedback: 'Good.' });
+
+    const after = await supertest(app).get(`${API}/users/notifications`).set('Cookie', studentCookie);
+    expect(after.body.items.length).toBe(before.body.items.length); // muted: nothing new, nothing deleted
+  });
+});
+
+describe('chat voice messages', () => {
+  let ctx, studentCookie, teacherCookie, kTeacherCookie, conversationId;
+
+  beforeAll(async () => {
+    ctx = await seedBasics();
+    ({ cookie: studentCookie } = await login('hstudent'));
+    ({ cookie: teacherCookie } = await login('hteacher'));
+    ({ cookie: kTeacherCookie } = await login('kteacher'));
+    const res = await supertest(app).post(`${API}/chats`).set('Cookie', studentCookie).send({ teacherId: String(ctx.hTeacher._id) });
+    conversationId = res.body.id;
+  });
+
+  it('stores a voice note, lists it with audio metadata, and plays it back to both participants', async () => {
+    const bytes = Buffer.from('fake-webm-audio-bytes');
+    const send = await supertest(app)
+      .post(`${API}/chats/${conversationId}/messages/audio`)
+      .set('Cookie', studentCookie)
+      .field('durationMs', '4200')
+      .attach('audio', bytes, { filename: 'voice.webm', contentType: 'audio/webm' });
+    expect(send.status).toBe(201);
+    expect(send.body.type).toBe('audio');
+    expect(send.body.audio.available).toBe(true);
+    expect(send.body.audio.durationMs).toBe(4200);
+    expect(send.body.audioKey).toBeUndefined();
+
+    const list = await supertest(app).get(`${API}/chats/${conversationId}/messages`).set('Cookie', teacherCookie);
+    const found = list.body.items.find((m) => m.id === send.body.id);
+    expect(found?.type).toBe('audio');
+    expect(found?.audio.available).toBe(true);
+
+    const play = await supertest(app).get(`${API}/chats/${conversationId}/messages/${send.body.id}/audio`).set('Cookie', teacherCookie);
+    expect(play.status).toBe(200);
+    expect(play.headers['content-type']).toContain('audio/webm');
+    expect(Buffer.isBuffer(play.body) ? play.body.equals(bytes) : Buffer.from(play.text).equals(bytes)).toBe(true);
+  });
+
+  it('rejects unsupported audio formats and over-long voice notes', async () => {
+    const bad = await supertest(app)
+      .post(`${API}/chats/${conversationId}/messages/audio`)
+      .set('Cookie', studentCookie)
+      .field('durationMs', '1000')
+      .attach('audio', Buffer.from('not audio'), { filename: 'voice.txt', contentType: 'text/plain' });
+    expect(bad.status).toBe(400);
+
+    const long = await supertest(app)
+      .post(`${API}/chats/${conversationId}/messages/audio`)
+      .set('Cookie', studentCookie)
+      .field('durationMs', String(6 * 60 * 1000))
+      .attach('audio', Buffer.from('fake'), { filename: 'voice.webm', contentType: 'audio/webm' });
+    expect(long.status).toBe(400);
+  });
+
+  it('does not let a teacher from another tenant play the voice note', async () => {
+    const list = await supertest(app).get(`${API}/chats/${conversationId}/messages`).set('Cookie', studentCookie);
+    const target = list.body.items.find((m) => m.type === 'audio');
+    const res = await supertest(app).get(`${API}/chats/${conversationId}/messages/${target.id}/audio`).set('Cookie', kTeacherCookie);
+    expect([403, 404]).toContain(res.status);
+  });
+});
+
+describe('speaking submission carries audio together with the transcript', () => {
+  let ctx, studentCookie, teacherCookie;
+
+  beforeAll(async () => {
+    ctx = await seedBasics();
+    ({ cookie: studentCookie } = await login('hstudent'));
+    ({ cookie: teacherCookie } = await login('hteacher'));
+  });
+
+  it('stores the audio sent with the submit request and serves it to the teacher', async () => {
+    const draft = await supertest(app).post(`${API}/speaking/drafts`).set('Cookie', studentCookie).send({ clientRef: `atomic-${Date.now()}` });
+    expect(draft.status).toBe(201);
+    const bytes = Buffer.from('atomic-audio-bytes-for-summer-holiday');
+    const submitted = await supertest(app)
+      .post(`${API}/speaking/drafts/${draft.body.id}/submit`)
+      .set('Cookie', studentCookie)
+      .field('transcript', 'My summer holiday was wonderful and I travelled with my family.')
+      .attach('audio', bytes, { filename: 'speaking.webm', contentType: 'audio/webm' });
+    expect([200, 201]).toContain(submitted.status);
+
+    const detail = await supertest(app).get(`${API}/submissions/${submitted.body.id}`).set('Cookie', teacherCookie);
+    expect(detail.status).toBe(200);
+    expect(detail.body.originalTranscript).toContain('summer holiday');
+    expect(detail.body.audio.available).toBe(true);
+
+    const play = await supertest(app).get(`${API}/submissions/${submitted.body.id}/audio`).set('Cookie', teacherCookie);
+    expect(play.status).toBe(200);
+    expect(Buffer.isBuffer(play.body) ? play.body.equals(bytes) : Buffer.from(play.text).equals(bytes)).toBe(true);
+  });
+
+  it('still accepts a plain JSON submit for typed answers', async () => {
+    const draft = await supertest(app).post(`${API}/speaking/drafts`).set('Cookie', studentCookie).send({ clientRef: `typed-${Date.now()}` });
+    const submitted = await supertest(app)
+      .post(`${API}/speaking/drafts/${draft.body.id}/submit`)
+      .set('Cookie', studentCookie)
+      .send({ transcript: 'This answer was typed without a microphone at all.' });
+    expect([200, 201]).toContain(submitted.status);
+    const detail = await supertest(app).get(`${API}/submissions/${submitted.body.id}`).set('Cookie', studentCookie);
+    expect(detail.body.audio.available).toBe(false);
   });
 });

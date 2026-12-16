@@ -8,6 +8,7 @@ import { findingSchema } from '../validators/schemas.js';
 import { storage } from '../services/storage.js';
 import { tenantFilter } from '../middleware/auth.js';
 import { audit } from '../lib/audit.js';
+import { effectiveGradingScale, isValidBandScore, snapBandScore } from '../lib/grading.js';
 
 const router = Router();
 router.use(authenticate, requireTenant);
@@ -207,21 +208,26 @@ router.post(
       const { canTeacherAccessStudent } = await import('../services/access.js');
       if (!(await canTeacherAccessStudent(req.tenantId, req.user._id, submission.studentId))) throw forbidden();
     }
-    const min = req.tenant.settings.gradingScaleMin;
-    const max = req.tenant.settings.gradingScaleMax;
+    // IELTS band scale 0–9 (half-band steps), whatever a legacy tenant
+    // document still stores. Grades written before this change keep the
+    // scaleMax snapshot they were created with.
+    const { gradingScaleMin: min, gradingScaleMax: max, allowDecimalGrades } = effectiveGradingScale(req.tenant.settings);
     const raw = req.body?.score;
     const score = typeof raw === 'string' ? Number(raw) : raw;
     if (typeof score !== 'number' || Number.isNaN(score)) throw badRequest('Enter a numeric score.', { score: 'Score is required.' });
     if (score < min || score > max) throw badRequest(`Score must be between ${min} and ${max}.`, { score: `Use a score from ${min} to ${max}.` });
-    if (!req.tenant.settings.allowDecimalGrades && !Number.isInteger(score)) {
-      throw badRequest('This learning center uses whole-number scores.', { score: 'Use a whole number.' });
+    if (!isValidBandScore(score, allowDecimalGrades)) {
+      throw badRequest(
+        allowDecimalGrades ? 'IELTS band scores go up in half-band steps (for example 7.5).' : 'This learning center uses whole-number scores.',
+        { score: allowDecimalGrades ? 'Use a whole or half band, such as 7 or 7.5.' : 'Use a whole number.' },
+      );
     }
     const feedback = String(req.body?.feedback || '').slice(0, 4000);
     const rubric = Array.isArray(req.body?.rubric)
       ? req.body.rubric
           .filter((r) => r && typeof r.criterion === 'string')
           .slice(0, 12)
-          .map((r) => ({ criterion: r.criterion.slice(0, 60), score: Number(r.score) || 0, comment: String(r.comment || '').slice(0, 500) }))
+          .map((r) => ({ criterion: r.criterion.slice(0, 60), score: snapBandScore(Number(r.score) || 0, allowDecimalGrades), comment: String(r.comment || '').slice(0, 500) }))
       : [];
     if (req.body?.returnForRevision) {
       submission.status = 'returned';

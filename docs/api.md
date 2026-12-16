@@ -134,9 +134,25 @@ and non-numeric input. Students get 403.
 | POST | `/` | Start a thread (`teacherId`); students may only message an assigned teacher |
 | GET | `/:id/messages` | Paged history; participants only |
 | POST | `/:id/messages` | `{ "content": "…" }`; text only, max length enforced |
+| POST | `/:id/messages/audio` | Multipart `audio` file + optional `durationMs`; voice notes (≤10 MB, ≤5 min, browser audio formats). Stored under the chat prefix, separate from assessed speaking recordings |
+| GET | `/:id/messages/:messageId/audio` | Authenticated playback of a voice note; participants only |
 
 Socket.IO events mirror this: `chat:join`, `chat:message`, `chat:typing`. The server
 re-checks tenancy and participation on every join, so a forged conversation id fails.
+
+### Grading scale
+
+Grades use the fixed IELTS band scale **0–9** in half-band steps (whole bands only
+when a centre disables decimal grades). The scale cannot be changed in centre
+settings; records written before this standard keep the `scoreScaleMax` snapshot they
+were created with, and cross-grade averages are normalised onto the 9-point scale.
+
+### Notification preferences
+
+`PATCH /users/me` accepts `preferences.notificationsMuted` (master mute — no new
+notifications are created or pushed; existing ones are kept),
+`preferences.notifyNewMessages` and `preferences.notifyGrades`. Muting never deletes
+stored notifications.
 
 ### People — `/users`
 

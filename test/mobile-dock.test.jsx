@@ -119,14 +119,16 @@ describe('isPathActive mirrors the sidebar end matching', () => {
 });
 
 describe('MobileDock rendering', () => {
-  it('shows exactly four icon-only links (incl. Chats) plus the More button', async () => {
+  it('shows exactly four icon+label links (incl. Chats) plus the More button', async () => {
     const { el, unmount } = await mount(NAV.student, 'student', '/');
     const links = dockLinks(el);
     expect(links).toHaveLength(4);
     expect(el.querySelectorAll('.mobile-dock .dock-item')).toHaveLength(5);
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/chats', '/speaking', '/history']);
-    // Icon-only: no visible text inside the dock links, label via aria-label.
-    for (const link of links) expect(link.textContent.trim()).toBe('');
+    // Icon + short visible label (app-style bottom nav); aria-label matches it.
+    for (const link of links) {
+      expect(link.querySelector('.dock-label')?.textContent.trim()).toBe(link.getAttribute('aria-label'));
+    }
     expect(links[0].getAttribute('aria-label')).toBe('Home');
     expect(moreButton(el)).toBeTruthy();
     expect(moreButton(el).getAttribute('aria-expanded')).toBe('false');

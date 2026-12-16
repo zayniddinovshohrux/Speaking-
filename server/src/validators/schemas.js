@@ -60,6 +60,7 @@ export const profileSchema = z.object({
       motivationalQuotes: z.boolean().optional(),
       notifyNewMessages: z.boolean().optional(),
       notifyGrades: z.boolean().optional(),
+      notificationsMuted: z.boolean().optional(),
     })
     .optional(),
 });
@@ -132,7 +133,7 @@ export const createUserSchema = z.object({
   username,
   role: z.enum(['student', 'teacher', 'center_admin']),
   password: password.optional(),
-  level: z.string().max(20).optional(),
+  level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional(),
   teacherId: z.string().optional(),
 });
 
@@ -147,7 +148,7 @@ export const updateUserSchema = z
     firstName: personName.optional(),
     lastName: personName.optional(),
     accountStatus: z.enum(['active', 'suspended', 'pending']).optional(),
-    level: z.string().trim().min(1).max(20).optional(),
+    level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional(),
   })
   .strict();
 

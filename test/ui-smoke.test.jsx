@@ -36,7 +36,7 @@ const tenant = {
   name: 'Harvard Learning Center',
   branding: { welcomeMessage: 'Your practice room is ready.', primary: '#0E5A4A' },
   footer: { label: 'Harvard Learning Center', url: 'https://example.edu' },
-  settings: { audioRetentionDays: 30, gradingScaleMax: 10, min: 0 },
+  settings: { audioRetentionDays: 30, gradingScaleMax: 9, min: 0 },
 };
 
 const users = {
@@ -61,7 +61,7 @@ const summary = {
 
 function payload(url) {
   const path = url.replace(/^.*\/api\/v1/, '').split('?')[0];
-  if (path === '/auth/session') return { authenticated: true, user: users[global.__role], tenant: global.__role === 'super_admin' ? null : tenant, limits: { gradingScaleMax: 10, audioRetentionDays: 30 } };
+  if (path === '/auth/session') return { authenticated: true, user: users[global.__role], tenant: global.__role === 'super_admin' ? null : tenant, limits: { gradingScaleMax: 9, audioRetentionDays: 30 } };
   if (path === '/speaking/summary') return summary;
   if (path === '/quotes') return { items: [{ text: 'The limits of my language mean the limits of my world.', author: 'Ludwig Wittgenstein', source: 'Tractatus (1921)' }] };
   if (path === '/users/notifications') return { unread: 0, items: [] };
@@ -71,7 +71,7 @@ function payload(url) {
       speech: global.__speechStreaming
         ? { provider: 'deepgram', configured: true, streaming: true, message: 'Live transcription is available.' }
         : { provider: 'browser', configured: true, streaming: false, fallback: 'browser', message: 'Browser recognition is available.', deepgramConfigured: false },
-      limits: { maxRecordingSeconds: 300, minRecordingSeconds: 10, maxUploadMb: 25, audioRetentionDays: 30, gradingScaleMin: 0, gradingScaleMax: 10 },
+      limits: { maxRecordingSeconds: 300, minRecordingSeconds: 10, maxUploadMb: 25, audioRetentionDays: 30, gradingScaleMin: 0, gradingScaleMax: 9 },
       tasks: [],
     };
   if (path === '/speaking/drafts') return { id: 'draft-1', status: 'draft' };
@@ -81,7 +81,7 @@ function payload(url) {
         ...tenant,
         contact: { email: 'hello@example.edu', phone: '', website: '', address: '' },
         features: { quotes: true, grammarDetection: true, groups: true, analytics: true, teacherCorrections: true },
-        settings: { gradingScaleMin: 0, gradingScaleMax: 10, allowDownloads: true, audioRetentionDays: 30, studentEnrollmentCode: 'HARVARD2026' },
+        settings: { gradingScaleMin: 0, gradingScaleMax: 9, allowDownloads: true, audioRetentionDays: 30, studentEnrollmentCode: 'HARVARD2026' },
       },
       integrationStatus: {
         speech: { provider: 'browser', configured: true, streaming: false, message: 'Browser recognition is available.' },

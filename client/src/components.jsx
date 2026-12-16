@@ -205,7 +205,7 @@ export function Spark({ data, max }) {
   return (
     <div className="spark" aria-hidden="true">
       {data.map((d, i) => (
-        <span key={i} style={{ height: `${Math.max(6, (d.score / (max || 10)) * 100)}%` }} />
+        <span key={i} style={{ height: `${Math.max(8, (d.score / (max || 9)) * 100)}%` }} />
       ))}
     </div>
   );

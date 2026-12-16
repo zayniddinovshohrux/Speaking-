@@ -14,31 +14,31 @@ export function PlatformOverview() {
     <div className="stack">
       <div><h1>{t('platform.title')}</h1><p className="muted small">{t('platform.subtitle')}</p></div>
       <div className="grid cols-3">
-        <div className="stat"><div className="eyebrow">Learning centres</div><div className="k">{d.totals.tenants}</div></div>
-        <div className="stat"><div className="eyebrow">People</div><div className="k">{d.totals.users}</div></div>
-        <div className="stat"><div className="eyebrow">Speakings</div><div className="k">{d.totals.submissions}</div><p className="small muted">{d.totals.pending} waiting for review</p></div>
+        <div className="stat"><div className="eyebrow">{t('platform.tenants')}</div><div className="k">{d.totals.tenants}</div></div>
+        <div className="stat"><div className="eyebrow">{t('platform.people')}</div><div className="k">{d.totals.users}</div></div>
+        <div className="stat"><div className="eyebrow">{t('platform.speakings')}</div><div className="k">{d.totals.submissions}</div><p className="small muted">{t('platform.waitingReview', { count: d.totals.pending })}</p></div>
       </div>
       <div className="card pad">
-        <h2 style={{ marginBottom: 10 }}>Centres</h2>
+        <h2 style={{ marginBottom: 10 }}>{t('platform.centres')}</h2>
         <div className="table-wrap"><table className="table">
-          <thead><tr><th>Centre</th><th>Status</th><th>Students</th><th>Teachers</th><th>Admins</th></tr></thead>
+          <thead><tr><th>{t('platform.centreCol')}</th><th>{t('teacher.status')}</th><th>{t('nav.students')}</th><th>{t('nav.teachers')}</th><th>{t('platform.adminsCol')}</th></tr></thead>
           <tbody>
-            {d.tenants.map((t) => (
-              <tr key={t.id}>
-                <td><strong>{t.name}</strong><div className="tiny muted">/{t.slug}</div></td>
-                <td><span className={`pill ${t.status === 'active' ? 'pill-ok' : 'pill-warn'}`}>{t.status}</span></td>
-                <td>{t.students}</td><td>{t.teachers}</td><td>{t.admins}</td>
+            {d.tenants.map((c) => (
+              <tr key={c.id}>
+                <td><strong>{c.name}</strong><div className="tiny muted">/{c.slug}</div></td>
+                <td><span className={`pill ${c.status === 'active' ? 'pill-ok' : 'pill-warn'}`}>{t(`account.${c.status}`)}</span></td>
+                <td>{c.students}</td><td>{c.teachers}</td><td>{c.admins}</td>
               </tr>
             ))}
           </tbody>
         </table></div>
       </div>
       <div className="card pad">
-        <h2 style={{ marginBottom: 10 }}>Recent platform activity</h2>
-        {d.recentAudit.length === 0 ? <Empty title="No activity yet" /> : (
+        <h2 style={{ marginBottom: 10 }}>{t('platform.recentActivity')}</h2>
+        {d.recentAudit.length === 0 ? <Empty title={t('platform.noActivity')} /> : (
           <div className="stack" style={{ gap: 6 }}>
             {d.recentAudit.map((a) => (
-              <div key={a.id} className="row between small"><span>{a.action}</span><span className="tiny muted">{a.actorRole || 'system'} · {fmtDateTime(a.createdAt)}</span></div>
+              <div key={a.id} className="row between small"><span>{a.action}</span><span className="tiny muted">{a.actorRole || t('platform.system')} · {fmtDateTime(a.createdAt)}</span></div>
             ))}
           </div>
         )}
@@ -77,7 +77,7 @@ export function PlatformTenants() {
   };
 
   const setStatus = async (t, status) => {
-    try { await api(`/admin/tenants/${t.id}`, { method: 'PATCH', body: { status } }); toast(status === 'suspended' ? 'Centre suspended.' : 'Centre reactivated.'); load(); } catch (e) { setErr(e); }
+    try { await api(`/admin/tenants/${t.id}`, { method: 'PATCH', body: { status } }); toast(status === 'suspended' ? t('platform.centreSuspended') : t('platform.centreReactivated')); load(); } catch (e) { setErr(e); }
   };
 
   const makeAdmin = async () => {
@@ -93,30 +93,30 @@ export function PlatformTenants() {
     <div className="stack">
       <div className="row between">
         <div><h1>{t('platform.tenants')}</h1><p className="muted small">{t('platform.tenantsSub')}</p></div>
-        <button className="btn btn-primary" onClick={() => setCreateOpen(true)}>Onboard a centre</button>
+        <button className="btn btn-primary" onClick={() => setCreateOpen(true)}>{t('platform.onboardCentre')}</button>
       </div>
       <InlineError error={err} />
-      {!rows ? <Loading /> : rows.length === 0 ? <div className="card"><Empty title="No centres yet" /></div> : (
+      {!rows ? <Loading /> : rows.length === 0 ? <div className="card"><Empty title={t('platform.noCentres')} /></div> : (
         <div className="stack">
-          {rows.map((t) => (
-            <div className="card pad" key={t.id}>
+          {rows.map((c) => (
+            <div className="card pad" key={c.id}>
               <div className="row between">
                 <div>
                   <div className="row" style={{ gap: 8 }}>
-                    <strong style={{ fontSize: '1.05rem' }}>{t.name}</strong>
-                    <span className={`pill ${t.status === 'active' ? 'pill-ok' : 'pill-warn'}`}>{t.status}</span>
-                    <span className="pill">{t.slug}</span>
+                    <strong style={{ fontSize: '1.05rem' }}>{c.name}</strong>
+                    <span className={`pill ${c.status === 'active' ? 'pill-ok' : 'pill-warn'}`}>{t(`account.${c.status}`)}</span>
+                    <span className="pill">{c.slug}</span>
                   </div>
-                  <p className="tiny muted">Created {fmtDate(t.createdAt)} · retention {t.settings.audioRetentionDays} days · scale {t.settings.gradingScaleMin}–{t.settings.gradingScaleMax}</p>
-                  <p className="tiny muted">Enrollment code: <strong>{showCodes ? t.enrollmentCode : '••••••••'}</strong></p>
+                  <p className="tiny muted">{t('platform.tenantMeta', { date: fmtDate(c.createdAt), days: c.settings.audioRetentionDays })}</p>
+                  <p className="tiny muted">{t('platform.enrollmentCodeLine', { code: showCodes ? c.enrollmentCode : '••••••••' })}</p>
                   <div className="row" style={{ gap: 6, marginTop: 8 }}>
-                    {Object.entries(t.features || {}).filter(([, v]) => v).map(([k]) => <span key={k} className="pill">{k}</span>)}
+                    {Object.entries(c.features || {}).filter(([, v]) => v).map(([k]) => <span key={k} className="pill">{k}</span>)}
                   </div>
                 </div>
                 <div className="row" style={{ gap: 6 }}>
-                  <button className="btn btn-sm btn-ghost" onClick={() => setAdminFor(t)}>Add admin</button>
-                  <button className="btn btn-sm btn-ghost" onClick={() => setStatus(t, t.status === 'active' ? 'suspended' : 'active')}>
-                    {t.status === 'active' ? 'Suspend' : 'Reactivate'}
+                  <button className="btn btn-sm btn-ghost" onClick={() => setAdminFor(c)}>{t('platform.addAdmin')}</button>
+                  <button className="btn btn-sm btn-ghost" onClick={() => setStatus(c, c.status === 'active' ? 'suspended' : 'active')}>
+                    {c.status === 'active' ? t('admin.suspend') : t('admin.reactivate')}
                   </button>
                 </div>
               </div>
@@ -125,54 +125,54 @@ export function PlatformTenants() {
         </div>
       )}
       <button className="btn btn-sm btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setShowCodes((v) => !v)}>
-        {showCodes ? 'Hide enrollment codes' : 'Reveal enrollment codes'}
+        {showCodes ? t('platform.hideCodes') : t('platform.revealCodes')}
       </button>
 
       {createOpen && (
-        <Modal title="Onboard a learning centre" onClose={() => setCreateOpen(false)}
-          footer={<><button className="btn btn-ghost" onClick={() => setCreateOpen(false)}>Cancel</button><button className="btn btn-primary" onClick={create}>Create centre</button></>}>
+        <Modal title={t('platform.onboardTitle')} onClose={() => setCreateOpen(false)}
+          footer={<><button className="btn btn-ghost" onClick={() => setCreateOpen(false)}>{t('common.cancel')}</button><button className="btn btn-primary" onClick={create}>{t('platform.createCentre')}</button></>}>
           <InlineError error={err} />
           <form className="stack" onSubmit={create} style={{ gap: 10 }}>
-            <Field label="Centre name" id="nname"><input id="nname" className="input" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></Field>
-            <Field label="Welcome message" id="nwelcome"><input id="nwelcome" className="input" value={form.branding.welcomeMessage} onChange={(e) => setForm((f) => ({ ...f, branding: { ...f.branding, welcomeMessage: e.target.value } }))} /></Field>
+            <Field label={t('branding.centreName')} id="nname"><input id="nname" className="input" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></Field>
+            <Field label={t('branding.welcomeMessage')} id="nwelcome"><input id="nwelcome" className="input" value={form.branding.welcomeMessage} onChange={(e) => setForm((f) => ({ ...f, branding: { ...f.branding, welcomeMessage: e.target.value } }))} /></Field>
             <div className="grid cols-2" style={{ gap: 10 }}>
-              <Field label="Primary colour" id="nprimary"><input id="nprimary" className="input" type="color" value={form.branding.primary} onChange={(e) => setForm((f) => ({ ...f, branding: { ...f.branding, primary: e.target.value } }))} style={{ padding: 4, height: 40 }} /></Field>
-              <Field label="Accent colour" id="naccent"><input id="naccent" className="input" type="color" value={form.branding.accent} onChange={(e) => setForm((f) => ({ ...f, branding: { ...f.branding, accent: e.target.value } }))} style={{ padding: 4, height: 40 }} /></Field>
+              <Field label={t('branding.primaryColour')} id="nprimary"><input id="nprimary" className="input" type="color" value={form.branding.primary} onChange={(e) => setForm((f) => ({ ...f, branding: { ...f.branding, primary: e.target.value } }))} style={{ padding: 4, height: 40 }} /></Field>
+              <Field label={t('branding.accentColour')} id="naccent"><input id="naccent" className="input" type="color" value={form.branding.accent} onChange={(e) => setForm((f) => ({ ...f, branding: { ...f.branding, accent: e.target.value } }))} style={{ padding: 4, height: 40 }} /></Field>
             </div>
             <div className="grid cols-2" style={{ gap: 10 }}>
-              <Field label="Footer label" id="nflabel"><input id="nflabel" className="input" value={form.footer.label} onChange={(e) => setForm((f) => ({ ...f, footer: { ...f.footer, label: e.target.value } }))} /></Field>
-              <Field label="Footer URL" id="nfurl" hint="Only add a confirmed official link."><input id="nfurl" className="input" value={form.footer.url} onChange={(e) => setForm((f) => ({ ...f, footer: { ...f.footer, url: e.target.value } }))} placeholder="https://" /></Field>
+              <Field label={t('branding.footerLabel')} id="nflabel"><input id="nflabel" className="input" value={form.footer.label} onChange={(e) => setForm((f) => ({ ...f, footer: { ...f.footer, label: e.target.value } }))} /></Field>
+              <Field label={t('branding.footerUrl')} id="nfurl" hint={t('platform.footerUrlHint')}><input id="nfurl" className="input" value={form.footer.url} onChange={(e) => setForm((f) => ({ ...f, footer: { ...f.footer, url: e.target.value } }))} placeholder="https://" /></Field>
             </div>
-            <p className="tiny muted">An enrollment code is generated automatically. Students use it to create their own accounts.</p>
+            <p className="tiny muted">{t('platform.enrollmentAutoNote')}</p>
           </form>
         </Modal>
       )}
 
       {adminFor && (
-        <Modal title={`Add an admin for ${adminFor.name}`} onClose={() => setAdminFor(null)}
-          footer={<><button className="btn btn-ghost" onClick={() => setAdminFor(null)}>Cancel</button><button className="btn btn-primary" onClick={makeAdmin}>Create admin</button></>}>
+        <Modal title={t('platform.addAdminFor', { name: adminFor.name })} onClose={() => setAdminFor(null)}
+          footer={<><button className="btn btn-ghost" onClick={() => setAdminFor(null)}>{t('common.cancel')}</button><button className="btn btn-primary" onClick={makeAdmin}>{t('platform.createAdminBtn')}</button></>}>
           <InlineError error={err} />
           <div className="grid cols-2" style={{ gap: 10 }}>
-            <Field label="First name" id="afirst"><input id="afirst" className="input" value={adminForm.firstName} onChange={(e) => setAdminForm((f) => ({ ...f, firstName: e.target.value }))} /></Field>
-            <Field label="Last name" id="alast"><input id="alast" className="input" value={adminForm.lastName} onChange={(e) => setAdminForm((f) => ({ ...f, lastName: e.target.value }))} /></Field>
+            <Field label={t('settings.firstName')} id="afirst"><input id="afirst" className="input" value={adminForm.firstName} onChange={(e) => setAdminForm((f) => ({ ...f, firstName: e.target.value }))} /></Field>
+            <Field label={t('settings.lastName')} id="alast"><input id="alast" className="input" value={adminForm.lastName} onChange={(e) => setAdminForm((f) => ({ ...f, lastName: e.target.value }))} /></Field>
           </div>
-          <Field label="Username" id="auser"><input id="auser" className="input" value={adminForm.username} onChange={(e) => setAdminForm((f) => ({ ...f, username: e.target.value }))} /></Field>
-          <p className="tiny muted">The admin receives a one-time password and must change it after signing in.</p>
+          <Field label={t('auth.username')} id="auser"><input id="auser" className="input" value={adminForm.username} onChange={(e) => setAdminForm((f) => ({ ...f, username: e.target.value }))} /></Field>
+          <p className="tiny muted">{t('platform.adminPasswordNote')}</p>
         </Modal>
       )}
 
       {created && (
-        <Modal title={created.kind === 'tenant' ? 'Centre created' : 'Admin created'} onClose={() => setCreated(null)} footer={<button className="btn btn-primary" onClick={() => setCreated(null)}>Done</button>}>
-          <Alert kind="warn">Shown once. Copy it now and share it privately.</Alert>
+        <Modal title={created.kind === 'tenant' ? t('platform.centreCreated') : t('platform.adminCreated')} onClose={() => setCreated(null)} footer={<button className="btn btn-primary" onClick={() => setCreated(null)}>{t('platform.done')}</button>}>
+          <Alert kind="warn">{t('platform.shownOnceCopy')}</Alert>
           {created.kind === 'tenant' ? (
             <>
-              <p>Enrollment code for students:</p>
+              <p>{t('platform.enrollmentForStudents')}</p>
               <div className="card pad" style={{ textAlign: 'center', fontFamily: 'var(--serif)', fontSize: '1.4rem', letterSpacing: '0.08em' }}>{created.code}</div>
-              <p className="tiny muted">Centre address: /{created.slug}. Next, add a centre admin.</p>
+              <p className="tiny muted">{t('platform.centreAddress', { slug: created.slug })}</p>
             </>
           ) : (
             <>
-              <p>Username <strong>@{created.username}</strong></p>
+              <p>{t('admin.usernameLine')} <strong>@{created.username}</strong></p>
               <div className="card pad" style={{ textAlign: 'center', fontFamily: 'var(--serif)', fontSize: '1.3rem', letterSpacing: '0.05em' }}>{created.password}</div>
             </>
           )}
@@ -194,14 +194,14 @@ export function PlatformUsers() {
       <div><h1>{t('platform.users')}</h1><p className="muted small">{t('platform.usersSub')}</p></div>
       <div className="card" style={{ overflowX: 'auto' }}>
         <table className="table">
-          <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Centre</th><th>Created</th></tr></thead>
+          <thead><tr><th>{t('admin.name')}</th><th>{t('auth.username')}</th><th>{t('settings.role')}</th><th>{t('platform.centreCol')}</th><th>{t('platform.createdCol')}</th></tr></thead>
           <tbody>
             {rows.map((u) => (
               <tr key={u.id}>
                 <td><strong>{u.firstName} {u.lastName}</strong></td>
                 <td className="small">@{u.username}</td>
-                <td><span className="pill">{u.role.replace('_', ' ')}</span></td>
-                <td className="small">{u.tenant?.name || 'Platform'}</td>
+                <td><span className="pill">{t(`role.${u.role}`)}</span></td>
+                <td className="small">{u.tenant?.name || t('nav.platformFallback')}</td>
                 <td className="small">{fmtDate(u.createdAt)}</td>
               </tr>
             ))}
@@ -224,12 +224,12 @@ export function PlatformAudit() {
   return (
     <div className="stack">
       <div><h1>{t('platform.audit')}</h1><p className="muted small">{t('platform.auditSub')}</p></div>
-      <input className="input" placeholder="Filter by action, e.g. grade" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter audit log" style={{ maxWidth: 320 }} />
+      <input className="input" placeholder={t('platform.filterPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('platform.filterAria')} style={{ maxWidth: 320 }} />
       <InlineError error={err} />
-      {!d ? <Loading /> : d.items.length === 0 ? <div className="card"><Empty title="No matching entries" /></div> : (
+      {!d ? <Loading /> : d.items.length === 0 ? <div className="card"><Empty title={t('platform.noMatching')} /></div> : (
         <div className="card" style={{ overflowX: 'auto' }}>
           <table className="table">
-            <thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>When</th></tr></thead>
+            <thead><tr><th>{t('platform.actionCol')}</th><th>{t('platform.actorCol')}</th><th>{t('platform.targetCol')}</th><th>{t('platform.whenCol')}</th></tr></thead>
             <tbody>
               {d.items.map((a) => (
                 <tr key={a.id}>
@@ -243,7 +243,7 @@ export function PlatformAudit() {
           </table>
         </div>
       )}
-      <p className="tiny muted">{d?.total ?? 0} entries recorded. Support access to centre content is logged separately and limited to aggregates.</p>
+      <p className="tiny muted">{t('platform.entriesNote', { count: d?.total ?? 0 })}</p>
     </div>
   );
 }
@@ -260,24 +260,24 @@ export function PlatformHealth() {
     <div className="stack">
       <div><h1>{t('platform.health')}</h1><p className="muted small">{t('platform.healthSub')}</p></div>
       <div className="grid cols-3">
-        <div className="stat"><div className="eyebrow">API</div><div className="k" style={{ fontSize: '1.5rem' }}><span className={`pill ${d.status === 'ok' ? 'pill-ok' : 'pill-warn'}`}>{d.status}</span></div><p className="small muted">Uptime {Math.floor(d.uptimeSeconds / 60)} min</p></div>
-        <div className="stat"><div className="eyebrow">Database</div><div className="k" style={{ fontSize: '1.5rem' }}><span className={`pill ${d.database.state === 'connected' ? 'pill-ok' : 'pill-warn'}`}>{d.database.state}</span></div><p className="small muted">{d.database.latencyMs} ms</p></div>
-        <div className="stat"><div className="eyebrow">Memory</div><div className="k" style={{ fontSize: '1.5rem' }}>{d.memoryMb} MB</div></div>
+        <div className="stat"><div className="eyebrow">API</div><div className="k" style={{ fontSize: '1.5rem' }}><span className={`pill ${d.status === 'ok' ? 'pill-ok' : 'pill-warn'}`}>{d.status}</span></div><p className="small muted">{t('platform.uptime', { min: Math.floor(d.uptimeSeconds / 60) })}</p></div>
+        <div className="stat"><div className="eyebrow">{t('platform.database')}</div><div className="k" style={{ fontSize: '1.5rem' }}><span className={`pill ${d.database.state === 'connected' ? 'pill-ok' : 'pill-warn'}`}>{d.database.state}</span></div><p className="small muted">{d.database.latencyMs} ms</p></div>
+        <div className="stat"><div className="eyebrow">{t('platform.memory')}</div><div className="k" style={{ fontSize: '1.5rem' }}>{d.memoryMb} MB</div></div>
       </div>
       <div className="card pad">
-        <h2 style={{ marginBottom: 10 }}>Stored records</h2>
+        <h2 style={{ marginBottom: 10 }}>{t('platform.storedRecords')}</h2>
         <div className="grid cols-3">
           {Object.entries(d.counts).map(([k, v]) => <div key={k}><div className="eyebrow">{k}</div><div className="small" style={{ fontWeight: 600 }}>{v}</div></div>)}
         </div>
       </div>
       <div className="card pad">
-        <h2 style={{ marginBottom: 10 }}>Integrations</h2>
+        <h2 style={{ marginBottom: 10 }}>{t('branding.integrations')}</h2>
         <div className="stack" style={{ gap: 8 }}>
-          <div className="row between small"><span>Live transcription</span><span className={`pill ${d.integrations.speech.streaming ? 'pill-ok' : 'pill-warn'}`}>{d.integrations.speech.streaming ? d.integrations.speech.provider : 'browser fallback'}</span></div>
-          <div className="row between small"><span>Audio storage</span><span className={`pill ${d.integrations.storage.configured ? 'pill-ok' : 'pill-warn'}`}>{d.integrations.storage.driver}</span></div>
-          <div className="row between small"><span>Grammar checker</span><span className="pill pill-ok">languagetool</span></div>
+          <div className="row between small"><span>{t('platform.liveTranscription')}</span><span className={`pill ${d.integrations.speech.streaming ? 'pill-ok' : 'pill-warn'}`}>{d.integrations.speech.streaming ? d.integrations.speech.provider : t('platform.browserFallback')}</span></div>
+          <div className="row between small"><span>{t('branding.audioStorage')}</span><span className={`pill ${d.integrations.storage.configured ? 'pill-ok' : 'pill-warn'}`}>{d.integrations.storage.driver}</span></div>
+          <div className="row between small"><span>{t('branding.grammarLabel')}</span><span className="pill pill-ok">languagetool</span></div>
         </div>
-        <p className="tiny muted" style={{ marginTop: 10 }}>An unconfigured provider is reported as not configured. It is never simulated.</p>
+        <p className="tiny muted" style={{ marginTop: 10 }}>{t('platform.unconfiguredNote')}</p>
       </div>
     </div>
   );

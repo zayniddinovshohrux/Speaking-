@@ -15,6 +15,7 @@ import { storageStatus } from '../services/storage.js';
 import { env } from '../config/env.js';
 import { Quote } from '../models/Review.js';
 import { rateLimit } from '../middleware/rateLimit.js';
+import { IELTS_BAND_MAX, IELTS_BAND_MIN, normalizedScoreExpr } from '../lib/grading.js';
 
 const router = Router();
 
@@ -102,7 +103,10 @@ router.patch(
         if (typeof input.settings[key] === 'boolean') tenant.settings[key] = input.settings[key];
       }
       if (Array.isArray(input.settings.rubricCriteria)) tenant.settings.rubricCriteria = input.settings.rubricCriteria.slice(0, 8).map(String);
-      if (tenant.settings.gradingScaleMin >= tenant.settings.gradingScaleMax) throw badRequest('The minimum grade must be lower than the maximum.');
+      // The IELTS band scale is fixed at 0–9. Any scale sent by a client is
+      // normalised away so no surface can reintroduce a 10-point scale.
+      tenant.settings.gradingScaleMin = IELTS_BAND_MIN;
+      tenant.settings.gradingScaleMax = IELTS_BAND_MAX;
     }
     tenant.markModified('branding');
     tenant.markModified('features');
@@ -136,7 +140,7 @@ router.get(
       User.countDocuments({ tenantId, role: 'teacher', accountStatus: 'active' }),
       SpeakingSubmission.countDocuments({ tenantId, status: { $ne: 'draft' } }),
       SpeakingSubmission.aggregate([{ $match: { tenantId, status: { $ne: 'draft' } } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
-      Grade.aggregate([{ $match: { tenantId } }, { $group: { _id: null, avg: { $avg: '$score' }, count: { $sum: 1 }, max: { $max: '$scoreScaleMax' } } }]),
+      Grade.aggregate([{ $match: { tenantId } }, { $group: { _id: null, avg: { $avg: normalizedScoreExpr() }, count: { $sum: 1 }, max: { $max: '$scoreScaleMax' } } }]),
       SpeakingSubmission.aggregate([
         { $match: { tenantId, submittedAt: { $gte: new Date(Date.now() - 42 * 864e5) }, status: { $ne: 'draft' } } },
         { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$submittedAt' } }, count: { $sum: 1 } } },
@@ -144,7 +148,7 @@ router.get(
       ]),
       Grade.aggregate([
         { $match: { tenantId } },
-        { $group: { _id: '$teacherId', avg: { $avg: '$score' }, count: { $sum: 1 } } },
+        { $group: { _id: '$teacherId', avg: { $avg: normalizedScoreExpr() }, count: { $sum: 1 } } },
         { $sort: { count: -1 } },
         { $limit: 5 },
         { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'teacher' } },
@@ -159,7 +163,8 @@ router.get(
         pendingReview: (statusMap.submitted || 0) + (statusMap.in_review || 0),
         graded: statusMap.graded || 0,
         averageScore: gradeAgg[0]?.avg != null ? Math.round(gradeAgg[0].avg * 10) / 10 : null,
-        averageScaleMax: gradeAgg[0]?.max || req.tenant.settings.gradingScaleMax,
+        // Report on the IELTS scale even if legacy grades were stored wider.
+        averageScaleMax: IELTS_BAND_MAX,
       },
       byStatus: statusMap,
       weeklyVolume: weekly.map((w) => ({ date: w._id, count: w.count })),
@@ -185,7 +190,7 @@ router.get(
       SpeakingSubmission.countDocuments({ tenantId, status: { $in: ['submitted', 'in_review'] }, studentId: { $in: studentIds } }),
       SpeakingSubmission.countDocuments({ tenantId, status: 'graded', studentId: { $in: studentIds } }),
       User.countDocuments({ tenantId, role: 'student', _id: { $in: studentIds }, accountStatus: 'active' }),
-      Grade.aggregate([{ $match: { tenantId, teacherId: req.user._id } }, { $group: { _id: null, avg: { $avg: '$score' }, n: { $sum: 1 } } }]),
+      Grade.aggregate([{ $match: { tenantId, teacherId: req.user._id } }, { $group: { _id: null, avg: { $avg: normalizedScoreExpr() }, n: { $sum: 1 } } }]),
       Grade.aggregate([
         { $match: { tenantId, teacherId: req.user._id } },
         { $group: { _id: { $floor: '$score' }, count: { $sum: 1 } } },

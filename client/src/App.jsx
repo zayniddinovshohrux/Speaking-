@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, LogOut, Moon, Sun } from 'lucide-react';
-import { useSession, api, fmtDateTime, nameOf, canTeach } from './api.jsx';
+import { useSession, api, fmtDateTime, canTeach } from './api.jsx';
 import { useT } from './i18n.jsx';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
 import MobileDock from './components/navigation/MobileDock.jsx';
+import { iconForPath } from './components/navigation/dock.config.js';
 import { ToastProvider } from './components.jsx';
 import Auth from './pages/Auth.jsx';
 import { Home, History, HistoryDetail, Settings } from './pages/Student.jsx';
 import Speaking from './pages/Speaking.jsx';
 import Chats from './pages/Chats.jsx';
 import { TeacherOverview, TeacherStudents, TeacherStudent, Submissions, Review, Tasks, TeacherAnalytics } from './pages/Teacher.jsx';
-import { AdminOverview, AdminPeople, AdminAccounts, AdminGroups, AdminSubmissions, AdminBranding, AdminAnalytics } from './pages/Admin.jsx';
+import { AdminOverview, AdminPeople, AdminAccounts, AdminGroups, AdminSubmissions, AdminAnalytics } from './pages/Admin.jsx';
 import { PlatformOverview, PlatformTenants, PlatformUsers, PlatformAudit, PlatformHealth } from './pages/Platform.jsx';
 
 // Labels are translation keys, resolved with t() at render time.
@@ -25,7 +26,7 @@ const NAV = {
   ],
   center_admin: [
     ['/admin', 'nav.overview'], ['/admin/students', 'nav.students'], ['/admin/teachers', 'nav.teachers'], ['/admin/groups', 'nav.groups'],
-    ['/admin/submissions', 'nav.submissions'], ['/admin/analytics', 'nav.analytics'], ['/admin/branding', 'nav.branding'],
+    ['/admin/submissions', 'nav.submissions'], ['/admin/analytics', 'nav.analytics'],
     ['/admin/accounts', 'nav.accounts'], ['/settings', 'nav.settings'],
   ],
   super_admin: [
@@ -42,7 +43,7 @@ function Logo({ tenant }) {
         <rect width="34" height="34" rx="10" fill="#EB0000" />
         <path d="M7 17h3.5M13 11v12M17 7.5v19M21 12.5v9M27 17h-3" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
-      <span>
+      <span className="brand-text">
         <span className="brand-name">Speaking+</span>
         <span className="brand-sub" style={{ display: 'block' }}>{tenant ? tenant.name : t('nav.platformFallback')}</span>
       </span>
@@ -61,10 +62,6 @@ function Topbar({ title, user, onToggleTheme }) {
     const t = setInterval(load, 30000);
     return () => { alive = false; clearInterval(t); };
   }, []);
-  const markRead = async () => {
-    await api('/users/notifications/read', { method: 'POST', body: {} }).catch(() => {});
-    setData((d) => ({ unread: 0, items: d.items.map((i) => ({ ...i, readAt: i.readAt || new Date() })) }));
-  };
   return (
     <header className="topbar">
       <h2>{title}</h2>
@@ -81,7 +78,7 @@ function Topbar({ title, user, onToggleTheme }) {
             <div className="card" style={{ position: 'absolute', right: 0, top: 44, width: 320, zIndex: 50, maxHeight: 380, overflow: 'auto' }}>
               <div className="row between pad" style={{ paddingBottom: 8 }}>
                 <strong className="small">{t('common.notifications')}</strong>
-                <button className="btn btn-sm btn-ghost" onClick={markRead}>{t('common.markAllRead')}</button>
+                {user?.preferences?.notificationsMuted && <span className="pill pill-warn">{t('settings.mutedBadge')}</span>}
               </div>
               {data.items.length === 0 && <p className="pad muted small">{t('common.notificationsEmpty')}</p>}
               {data.items.slice(0, 12).map((n) => (
@@ -147,19 +144,27 @@ function Shell() {
 
   const handleSignOut = async () => { await logout(); navigate('/'); };
 
+  // In an open conversation on mobile the dock folds away so the composer
+  // sits at the bottom of the screen (back link returns to the list).
+  const inConversation = /^\/chats\/[^/]+/.test(loc.pathname);
+  const inChats = loc.pathname.startsWith('/chats');
+  const sidebarMode = user.sidebarMode === 'default' ? 'default' : 'minimal';
   return (
-    <div className="shell">
+    <div className={`shell sidebar-${sidebarMode}${inConversation ? ' chat-open' : ''}${inChats ? ' chat-page' : ''}`}>
       <aside className="side">
         <Logo tenant={tenant} />
-        {nav.map(([to, label]) => (
-          <NavLink key={to} to={to} end={to === '/' || to === '/teacher' || to === '/admin' || to === '/platform'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            {t(label)}
-          </NavLink>
-        ))}
+        {nav.map(([to, label]) => {
+          const Icon = iconForPath(to);
+          return (
+            <NavLink key={to} to={to} title={t(label)} onClick={(e) => e.currentTarget.blur()} end={to === '/' || to === '/teacher' || to === '/admin' || to === '/platform'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <Icon size={19} className="side-icon" aria-hidden="true" />
+              <span className="side-label">{t(label)}</span>
+            </NavLink>
+          );
+        })}
         <div className="side-foot">
-          <div style={{ marginBottom: 8 }}>{nameOf(user)} · {t(`role.${user.role}`)}{user.teaches && user.role === 'center_admin' ? ` · ${t('nav.teacherSuffix')}` : ''}</div>
-          <button className="btn btn-sm btn-side" style={{ width: '100%' }} onClick={handleSignOut}>
-            <LogOut size={14} /> {t('common.signOut')}
+          <button className="btn btn-sm btn-side" style={{ width: '100%' }} onClick={handleSignOut} aria-label={t('common.signOut')} title={t('common.signOut')}>
+            <LogOut size={15} /> <span className="side-label">{t('common.signOut')}</span>
           </button>
         </div>
       </aside>
@@ -188,7 +193,8 @@ function Shell() {
             <Route path="/admin/groups" element={user.role === 'center_admin' ? <AdminGroups /> : <Navigate to="/" replace />} />
             <Route path="/admin/submissions" element={user.role === 'center_admin' ? <AdminSubmissions /> : <Navigate to="/" replace />} />
             <Route path="/admin/submissions/:id" element={<Review />} />
-            <Route path="/admin/branding" element={user.role === 'center_admin' ? <AdminBranding /> : <Navigate to="/" replace />} />
+            {/* Branding now lives inside Settings; keep the old address working. */}
+            <Route path="/admin/branding" element={user.role === 'center_admin' ? <Navigate to="/settings?section=branding" replace /> : <Navigate to="/" replace />} />
             <Route path="/admin/analytics" element={user.role === 'center_admin' ? <AdminAnalytics /> : <Navigate to="/" replace />} />
             <Route path="/platform" element={user.role === 'super_admin' ? <PlatformOverview /> : <Navigate to="/" replace />} />
             <Route path="/platform/tenants" element={user.role === 'super_admin' ? <PlatformTenants /> : <Navigate to="/" replace />} />
@@ -199,7 +205,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
-      <MobileDock nav={nav} role={user.role} teaches={user.teaches} onSignOut={handleSignOut} />
+      <MobileDock nav={nav} role={user.role} teaches={user.teaches} onSignOut={handleSignOut} hidden={inConversation} />
     </div>
   );
 }

@@ -37,8 +37,9 @@ async function sessionPayload(user, tenant) {
       teacherCorrections: tenant ? tenant.features.teacherCorrections : true,
     },
     limits: {
-      gradingScaleMin: tenant?.settings.gradingScaleMin ?? 0,
-      gradingScaleMax: tenant?.settings.gradingScaleMax ?? 10,
+      // IELTS band scale is fixed at 0–9 regardless of legacy tenant data.
+      gradingScaleMin: 0,
+      gradingScaleMax: 9,
       allowDecimalGrades: tenant?.settings.allowDecimalGrades ?? true,
       maxRecordingSeconds: tenant?.settings.maxRecordingSeconds ?? 600,
       minRecordingSeconds: tenant?.settings.minRecordingSeconds ?? 5,

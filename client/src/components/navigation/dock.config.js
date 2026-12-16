@@ -1,7 +1,7 @@
 import {
   Activity, BarChart3, BookOpen, Building2, ClipboardCheck, GraduationCap, History, Home,
   Inbox, KeyRound, Layers, LayoutDashboard, MessageCircle, Mic,
-  Palette, ScrollText, Settings, Users,
+  ScrollText, Settings, Users,
 } from 'lucide-react';
 
 /**
@@ -47,7 +47,6 @@ export const DOCK_ICONS = {
   '/admin/groups': Layers,
   '/admin/submissions': Inbox,
   '/admin/analytics': BarChart3,
-  '/admin/branding': Palette,
   '/admin/accounts': KeyRound,
   '/platform': LayoutDashboard,
   '/platform/tenants': Building2,

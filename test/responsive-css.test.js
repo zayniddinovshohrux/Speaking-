@@ -113,6 +113,10 @@ describe('≤640px rules', () => {
   });
 
   it('keeps modals inside small viewports', () => {
-    expect(block).toContain('.modal { max-height: calc(100dvh - 20px); }');
+    expect(block).toContain('.modal { width: 100%; max-height: 92dvh; border-radius: 20px 20px 0 0; border-bottom: 0; }');
+  });
+
+  it('gives an open conversation a full-height mobile layout', () => {
+    expect(block).toContain('.chat-layout.has-active { height: calc(100dvh - 144px); }');
   });
 });

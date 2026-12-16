@@ -16,6 +16,7 @@ import { notifyUser } from '../services/notify.js';
 import { audit } from '../lib/audit.js';
 import { logger } from '../lib/logger.js';
 import { rateLimit } from '../middleware/rateLimit.js';
+import { IELTS_BAND_MAX, normalizedScoreExpr } from '../lib/grading.js';
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 30 * 1024 * 1024 } });
@@ -261,12 +262,33 @@ router.post(
 router.post(
   '/drafts/:id/submit',
   requireRole('student'),
+  upload.single('audio'),
   asyncHandler(async (req, res) => {
     const submission = await SpeakingSubmission.findOne(tenantFilter(req, { _id: req.params.id, studentId: req.user._id }));
     if (!submission) throw notFound('Recording session not found.');
     if (submission.status !== 'draft') throw conflict('This speaking has already been submitted.', 'already_submitted');
     const transcript = cleanText(req.body?.transcript ?? submission.originalTranscript, 20000).trim();
     if (transcript.length < 10) throw badRequest('Record or type at least a sentence before sending.');
+    // Audio may ride along with the submit itself (multipart), so a client
+    // that sends transcript+file atomically can never lose the recording.
+    if (req.file) {
+      const allowed = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/x-m4a', 'audio/m4a'];
+      const mime = (req.file.mimetype || '').split(';')[0].trim().toLowerCase();
+      if (!allowed.includes(mime)) throw badRequest('That audio format is not supported.');
+      const ext = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a' }[mime] || 'webm';
+      const key = audioKey(req.tenantId, submission._id, ext);
+      await storage.put(key, req.file.buffer);
+      if (submission.audio?.key) await storage.remove(submission.audio.key).catch(() => {});
+      const retentionDays = req.tenant.settings.audioRetentionDays;
+      submission.audio = {
+        key,
+        mimeType: mime,
+        sizeBytes: req.file.size,
+        durationMs: submission.audio?.durationMs || 0,
+        retentionUntil: retentionDays > 0 ? new Date(Date.now() + retentionDays * 864e5) : null,
+        deletedAt: null,
+      };
+    }
     if (transcript !== submission.originalTranscript) {
       submission.originalTranscript = transcript;
       submission.editedTranscript = transcript;
@@ -356,7 +378,7 @@ router.get(
       SpeakingSubmission.countDocuments({ tenantId: req.tenantId, studentId, status: 'graded' }),
       Grade.aggregate([
         { $match: { tenantId: req.tenantId, studentId } },
-        { $group: { _id: null, avg: { $avg: '$score' }, max: { $max: '$scoreScaleMax' } } },
+        { $group: { _id: null, avg: { $avg: normalizedScoreExpr() }, max: { $max: '$scoreScaleMax' } } },
       ]),
       SpeakingSubmission.find({ tenantId: req.tenantId, studentId, status: { $ne: 'draft' } })
         .sort({ submittedAt: -1 })
@@ -366,7 +388,7 @@ router.get(
       SpeakingSubmission.countDocuments({ tenantId: req.tenantId, studentId, status: 'draft' }),
     ]);
     const average = gradedAvg[0]?.avg ?? null;
-    const scaleMax = req.tenant.settings.gradingScaleMax;
+    const scaleMax = IELTS_BAND_MAX;
     const trend = grades.map((g) => ({ date: g.gradedAt, score: g.score }));
     let trendDirection = null;
     if (trend.length >= 3) {

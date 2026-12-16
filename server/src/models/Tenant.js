@@ -35,8 +35,11 @@ const tenantSchema = new Schema(
       teacherCorrections: { type: Boolean, default: true },
     },
     settings: {
+      // IELTS band scale is fixed at 0–9 (see lib/grading.js). Legacy
+      // tenants may still store 10 here; every read path caps it via
+      // effectiveGradingScale().
       gradingScaleMin: { type: Number, default: 0 },
-      gradingScaleMax: { type: Number, default: 10 },
+      gradingScaleMax: { type: Number, default: 9 },
       allowDecimalGrades: { type: Boolean, default: true },
       audioRetentionDays: { type: Number, default: 90, min: 0, max: 3650 },
       requireTeacherApprovalForStudentSignup: { type: Boolean, default: false },

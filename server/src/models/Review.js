@@ -78,7 +78,7 @@ const conversationSchema = new Schema(
 
 conversationSchema.index({ tenantId: 1, studentId: 1, teacherId: 1 }, { unique: true });
 
-const MESSAGE_TYPES = ['text', 'system_grade', 'system_submission'];
+const MESSAGE_TYPES = ['text', 'audio', 'system_grade', 'system_submission'];
 
 const messageSchema = new Schema(
   {
@@ -87,7 +87,16 @@ const messageSchema = new Schema(
     senderId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     senderRole: { type: String, default: 'system' },
     type: { type: String, enum: MESSAGE_TYPES, default: 'text' },
-    content: { type: String, required: true, maxlength: 4000 },
+    // Audio messages carry no text body; `content` stays a caption-sized
+    // field (empty for voice notes) so existing readers keep working.
+    content: { type: String, default: '', maxlength: 4000 },
+    // Voice-note payload. `audioKey` is a storage key only — never exposed
+    // to clients; playback goes through the authenticated chat audio route.
+    audioKey: { type: String, default: null },
+    audioMimeType: { type: String, default: '' },
+    audioDurationMs: { type: Number, default: 0 },
+    audioSizeBytes: { type: Number, default: 0 },
+    audioRetentionUntil: { type: Date, default: null, index: true },
     submissionId: { type: Schema.Types.ObjectId, ref: 'SpeakingSubmission', default: null },
     readAt: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now, index: true },
